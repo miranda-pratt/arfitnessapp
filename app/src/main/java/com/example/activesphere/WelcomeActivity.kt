@@ -1,5 +1,6 @@
 package com.example.activesphere
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Yellow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role.Companion.Button
@@ -74,15 +76,17 @@ fun WelcomeScreen(modifier: Modifier = Modifier)
             fontWeight = FontWeight.Bold
         )
 
-        GetStartedButton()
+        GetStartedButton(modifier)
     }
 }
 
 @Composable
-fun GetStartedButton() {
+fun GetStartedButton(modifier: Modifier) {
+    val context = LocalContext.current
     Button(
         onClick = {
-
+            val intent = Intent(context, HealthAndSafetyActivity::class.java)
+            context.startActivity(intent)
         },
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         modifier = Modifier
