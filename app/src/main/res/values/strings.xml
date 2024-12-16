@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">ActiveSphere</string>
+    <string name="health_and_safety">
+        ActiveSphere is an app that aims to encourage physical activity through rewarding workouts synced from other health apps. The app also offers a range of workouts using augmented reality (AR) technology to provide a fun fitness experience.
+        \n \n
+        The participation of physical activity does carry some risks. Please consult a healthcare professional before starting a new fitness program or in the event of any injury.
+        \n \n
+        The use of AR technology may make a user become distracted from their surroundings. Please play the games in a safe place away from obstacles and do not use the app while walking, near roads or while driving.
+    </string>
 </resources>
