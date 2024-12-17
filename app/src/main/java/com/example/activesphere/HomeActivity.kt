@@ -1,5 +1,6 @@
 package com.example.activesphere
 
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -94,7 +95,8 @@ fun Navbar(modifier: Modifier) {
             ) },
             selected = false,
             onClick = {
-                null
+                val intent = Intent(context, HomeActivity::class.java)
+                context.startActivity(intent)
             }
         )
         BottomNavigationItem (
@@ -108,7 +110,8 @@ fun Navbar(modifier: Modifier) {
                 ) },
             selected = false,
             onClick = {
-                null
+                val intent = Intent(context, ARGamesActivity::class.java)
+                context.startActivity(intent)
             }
         )
         BottomNavigationItem (
@@ -122,7 +125,8 @@ fun Navbar(modifier: Modifier) {
                 ) },
             selected = false,
             onClick = {
-                null
+                val intent = Intent(context, ExerciseDataActivity::class.java)
+                context.startActivity(intent)
             }
         )
         BottomNavigationItem (
@@ -136,7 +140,8 @@ fun Navbar(modifier: Modifier) {
                 ) },
             selected = false,
             onClick = {
-                null
+                val intent = Intent(context, AchievementActivity::class.java)
+                context.startActivity(intent)
             }
         )
         BottomNavigationItem (
@@ -150,7 +155,8 @@ fun Navbar(modifier: Modifier) {
                 ) },
             selected = false,
             onClick = {
-                null
+                val intent = Intent(context, SettingsActivity::class.java)
+                context.startActivity(intent)
             }
         )
     }
