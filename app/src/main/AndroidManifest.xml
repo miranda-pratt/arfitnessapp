@@ -24,6 +24,12 @@
             </intent-filter>
         </activity>
         <activity android:name=".HealthAndSafetyActivity"></activity>
+        <activity android:name=".HomeActivity"></activity>
+        <activity android:name=".ARGamesActivity"></activity>
+        <activity android:name=".ExerciseDataActivity"></activity>
+        <activity android:name=".AchievementActivity"></activity>
+        <activity android:name=".SettingsActivity"></activity>
+
     </application>
 
 </manifest>
