@@ -70,8 +70,8 @@ fun HealthAndSafetyButton(modifier: Modifier) {
     val context = LocalContext.current
     Button(
         onClick = {
-            //val intent = Intent(context, HealthAndSafetyActivity::class.java)
-            //context.startActivity(intent)
+            val intent = Intent(context, HomeActivity::class.java)
+            context.startActivity(intent)
         },
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         modifier = Modifier
