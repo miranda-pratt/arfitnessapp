@@ -44,8 +44,6 @@ class HomeActivity : ComponentActivity() {
                                 .padding(padding)
                         ) {
                             HomeScreen()
-                            val healthConnect = HealthConnect()
-                            healthConnect.HealthConnectDemo()
                         }
                     },
                     bottomBar = {
