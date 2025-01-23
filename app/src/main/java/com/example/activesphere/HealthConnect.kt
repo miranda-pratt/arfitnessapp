@@ -22,8 +22,10 @@ class HealthConnect (private val context: Context) {
         )
 
     suspend fun hasAllPermissions(permissions: Set<String>, healthConnectClient: HealthConnectClient): Boolean {
-        return healthConnectClient.permissionController.getGrantedPermissions()
-            .containsAll(permissions)
+        return withContext(Dispatchers.IO) {
+            healthConnectClient.permissionController.getGrantedPermissions()
+                .containsAll(permissions)
+        }
     }
 
     fun isHealthConnectAvailable(): Boolean {
