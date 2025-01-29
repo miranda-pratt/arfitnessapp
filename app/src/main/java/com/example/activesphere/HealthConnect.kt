@@ -1,16 +1,26 @@
 package com.example.activesphere
 
 import android.content.Context
+import android.health.connect.HealthConnectManager
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 class HealthConnect (private val context: Context) {
+
+    private val healthConnectClient by lazy { HealthConnectClient.getOrCreate(context) }
 
     // Create a set of permissions for required data types
     private val permissions =
@@ -21,7 +31,7 @@ class HealthConnect (private val context: Context) {
             HealthPermission.getReadPermission(FloorsClimbedRecord::class)
         )
 
-    suspend fun hasAllPermissions(permissions: Set<String>, healthConnectClient: HealthConnectClient): Boolean {
+    private suspend fun hasAllPermissions(permissions: Set<String>, healthConnectClient: HealthConnectClient): Boolean {
         return withContext(Dispatchers.IO) {
             healthConnectClient.permissionController.getGrantedPermissions()
                 .containsAll(permissions)
@@ -44,5 +54,21 @@ class HealthConnect (private val context: Context) {
         return withContext(Dispatchers.IO) {
             hasAllPermissions(permissions, healthConnectClient)
         }
+    }
+
+    suspend fun readStepsInputs(start: Instant, end: Instant): Long? {
+//        val request = ReadRecordsRequest (
+//            recordType = StepsRecord::class,
+//            timeRangeFilter = TimeRangeFilter.between(start, end)
+//        )
+//        val response = healthConnectClient.readRecords(request)
+
+        val aggregateRequest = AggregateRequest(
+            metrics = setOf(StepsRecord.COUNT_TOTAL),
+            timeRangeFilter = TimeRangeFilter.between(start, end)
+        )
+
+        val aggregateResponse = healthConnectClient.aggregate(aggregateRequest)
+        return aggregateResponse[StepsRecord.COUNT_TOTAL]
     }
 }

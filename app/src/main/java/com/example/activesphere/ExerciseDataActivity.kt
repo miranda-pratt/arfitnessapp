@@ -26,6 +26,9 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 class ExerciseDataActivity : ComponentActivity() {
 
@@ -83,6 +86,11 @@ class ExerciseDataActivity : ComponentActivity() {
                             )
 
                             DisplayHealthConnectStatus(hasPermissions)
+
+                            if (hasPermissions)
+                            {
+                                DisplayStepsData(healthConnect)
+                            }
                         }
                     },
                     bottomBar = {
@@ -127,6 +135,31 @@ class ExerciseDataActivity : ComponentActivity() {
             Button(onClick = { healthConnectSettings() }) {
                 Text(text = "Open Health Connect to manage permissions")
             }
+        }
+    }
+
+    @Composable
+    private fun DisplayStepsData(healthConnect: HealthConnect) {
+        Text (text = "Steps Data")
+        var data by remember { mutableStateOf<Long?>(null) }
+        LaunchedEffect(Unit) {
+            readStepsData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            Text (text = data.toString())
+        }
+    }
+
+    private fun readStepsData(healthConnect: HealthConnect, callback: (Long?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readStepsInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
         }
     }
 
