@@ -1,17 +1,17 @@
 package com.example.activesphere
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.health.connect.client.HealthConnectClient
@@ -38,39 +38,42 @@ class ExerciseDataActivity : ComponentActivity() {
 
     private val requestPermissionLauncher =
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { grantedPermissions ->
-            grantedPermissions.containsAll(permissions)
+            if (grantedPermissions.containsAll(permissions)) {
+                checkPermissions() // Refresh permissions
+            }
         }
 
     enum class HealthConnectStatus {
         HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
     }
 
+    private var healthConnectStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
+    private var hasPermissions by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ActiveSphereTheme {
+                val context = LocalContext.current
+                val healthConnect = HealthConnect(context)
 
-                val healthConnect = HealthConnect(LocalContext.current)
-                val healthConnectStatus = isHealthConnectAvailable(healthConnect)
-                var hasPermissions by remember { mutableStateOf(false) }
+                val healthConnectStatus by remember { mutableStateOf(isHealthConnectAvailable(healthConnect)) }
 
-                // Check permissions if Health Connect is available
-                if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
-                    getPermissions(healthConnect) { permissionsGranted ->
-                        hasPermissions = permissionsGranted
+                LaunchedEffect(healthConnectStatus) {
+                    if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
+                        getPermissions(healthConnect) { granted ->
+                            hasPermissions = granted
+                        }
                     }
                 }
 
                 Scaffold(
                     content = { padding ->
                         Column(
-                            modifier = Modifier
-                                .padding(padding)
+                            modifier = Modifier.padding(padding)
                         ) {
-                            Text(
-                                text = "Exercise Data"
-                            )
+                            Text(text = "Exercise Data")
 
                             Text(
                                 text = when (healthConnectStatus) {
@@ -79,22 +82,58 @@ class ExerciseDataActivity : ComponentActivity() {
                                 }
                             )
 
-                            Text(
-                                text = if (hasPermissions) {
-                                    "Permissions Granted"
-                                } else {
-                                    "Permissions Not Granted"
-                                }
-                            )
+                            DisplayHealthConnectStatus(hasPermissions)
                         }
                     },
-
                     bottomBar = {
                         val navbar = Navbar(modifier = Modifier)
                         navbar.Navbar()
                     }
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val healthConnect = HealthConnect(this)
+
+        healthConnectStatus = isHealthConnectAvailable(healthConnect)
+
+        if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
+            lifecycleScope.launch {
+                getPermissions(healthConnect) { granted ->
+                    hasPermissions = granted
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun DisplayHealthConnectStatus(hasPermissions: Boolean) {
+        Text(
+            text = if (hasPermissions) {
+                "Permissions Granted"
+            } else {
+                "Permissions Not Granted"
+            }
+        )
+
+        if (!hasPermissions) {
+            Button(onClick = { requestPermissions() }) {
+                Text(text = "Request Permissions")
+            }
+        } else {
+            Button(onClick = { healthConnectSettings() }) {
+                Text(text = "Open Health Connect to manage permissions")
+            }
+        }
+    }
+
+    private fun checkPermissions() {
+        val healthConnect = HealthConnect(this)
+        getPermissions(healthConnect) { granted ->
+            hasPermissions = granted
         }
     }
 
@@ -108,28 +147,25 @@ class ExerciseDataActivity : ComponentActivity() {
 
     private fun getPermissions(healthConnect: HealthConnect, callback: (Boolean) -> Unit) {
         val healthConnectClient = HealthConnectClient.getOrCreate(this)
-
-        hasHealthConnectPermissions(healthConnect, healthConnectClient) { permissionsGranted ->
-            callback(permissionsGranted)
-        }
-    }
-
-    private fun requestPermissions() {
-        val permissionStrings = permissions.map { it }.toSet()
-        requestPermissionLauncher.launch(permissionStrings)
-    }
-
-    private fun hasHealthConnectPermissions(
-        healthConnect: HealthConnect,
-        healthConnectClient: HealthConnectClient,
-        callback: (Boolean) -> Unit
-    ) {
-        // Use lifecycleScope to create coroutine to run a suspend function
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 healthConnect.canReadHealthConnectData(healthConnectClient)
             }
             callback(result)
         }
+    }
+
+    private fun healthConnectSettings() {
+        val intent = Intent().apply {
+            action = "android.settings.APPLICATION_DETAILS_SETTINGS"
+            data = Uri.parse("package:com.google.android.apps.healthdata")
+        }
+        startActivity(intent)
+    }
+
+    private fun requestPermissions() {
+        val permissionStrings = permissions.map { it }.toSet()
+        requestPermissionLauncher.launch(permissionStrings)
+        checkPermissions()
     }
 }
