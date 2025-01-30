@@ -76,4 +76,23 @@ class HealthConnect (private val context: Context) {
         val aggregateResponse = healthConnectClient.aggregate(aggregateRequest)
         return aggregateResponse[DistanceRecord.DISTANCE_TOTAL]
     }
+
+    suspend fun readFloorsClimbedInputs(start: Instant, end: Instant): Double? {
+        val aggregateRequest = AggregateRequest(
+            metrics = setOf(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL),
+            timeRangeFilter = TimeRangeFilter.between(start, end)
+        )
+
+        val aggregateResponse = healthConnectClient.aggregate(aggregateRequest)
+        return aggregateResponse[FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL]
+    }
+
+    suspend fun readExerciseInputs(start: Instant, end: Instant): List<ExerciseSessionRecord>? {
+        val request = ReadRecordsRequest(
+            recordType = ExerciseSessionRecord::class,
+            timeRangeFilter = TimeRangeFilter.between(start, end)
+        )
+        val response = healthConnectClient.readRecords(request)
+        return response.records
+    }
 }

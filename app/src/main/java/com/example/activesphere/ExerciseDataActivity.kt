@@ -92,6 +92,8 @@ class ExerciseDataActivity : ComponentActivity() {
                             {
                                 DisplayStepsData(healthConnect)
                                 DisplayDistanceData(healthConnect)
+                                DisplayFloorsData(healthConnect)
+                                DisplayExerciseData(healthConnect)
                             }
                         }
                     },
@@ -185,6 +187,60 @@ class ExerciseDataActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 healthConnect.readDistanceInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    @Composable
+    private fun DisplayFloorsData(healthConnect: HealthConnect) {
+        Text (text = "Floors Climbed Data")
+        var data by remember { mutableStateOf<Double?>(null) }
+        LaunchedEffect(Unit) {
+            readFloorsData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            Text (text = data.toString())
+        }
+    }
+
+    private fun readFloorsData(healthConnect: HealthConnect, callback: (Double?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readFloorsClimbedInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    @Composable
+    private fun DisplayExerciseData(healthConnect: HealthConnect) {
+        Text (text = "Exercise Data")
+        var data by remember { mutableStateOf <List<ExerciseSessionRecord>?>(null) }
+        val exerciseType = ExerciseType()
+        LaunchedEffect(Unit) {
+            readExerciseData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            for (value in data!!)
+            {
+                Text(text = exerciseType.getExerciseType(value.exerciseType))
+            }
+        }
+    }
+
+    private fun readExerciseData(healthConnect: HealthConnect, callback: (List<ExerciseSessionRecord>?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(2).toInstant(), Instant.now())
             }
             callback(result)
         }
