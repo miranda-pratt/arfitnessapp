@@ -12,6 +12,7 @@ import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Length
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -57,12 +58,6 @@ class HealthConnect (private val context: Context) {
     }
 
     suspend fun readStepsInputs(start: Instant, end: Instant): Long? {
-//        val request = ReadRecordsRequest (
-//            recordType = StepsRecord::class,
-//            timeRangeFilter = TimeRangeFilter.between(start, end)
-//        )
-//        val response = healthConnectClient.readRecords(request)
-
         val aggregateRequest = AggregateRequest(
             metrics = setOf(StepsRecord.COUNT_TOTAL),
             timeRangeFilter = TimeRangeFilter.between(start, end)
@@ -70,5 +65,15 @@ class HealthConnect (private val context: Context) {
 
         val aggregateResponse = healthConnectClient.aggregate(aggregateRequest)
         return aggregateResponse[StepsRecord.COUNT_TOTAL]
+    }
+
+    suspend fun readDistanceInputs(start: Instant, end: Instant): Length? {
+        val aggregateRequest = AggregateRequest(
+            metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+            timeRangeFilter = TimeRangeFilter.between(start, end)
+        )
+
+        val aggregateResponse = healthConnectClient.aggregate(aggregateRequest)
+        return aggregateResponse[DistanceRecord.DISTANCE_TOTAL]
     }
 }

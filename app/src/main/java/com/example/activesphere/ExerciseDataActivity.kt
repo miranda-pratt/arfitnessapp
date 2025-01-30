@@ -21,6 +21,7 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.units.Length
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +91,7 @@ class ExerciseDataActivity : ComponentActivity() {
                             if (hasPermissions)
                             {
                                 DisplayStepsData(healthConnect)
+                                DisplayDistanceData(healthConnect)
                             }
                         }
                     },
@@ -158,6 +160,31 @@ class ExerciseDataActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 healthConnect.readStepsInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    @Composable
+    private fun DisplayDistanceData(healthConnect: HealthConnect) {
+        Text (text = "Distance Data")
+        var data by remember { mutableStateOf<Length?>(null) }
+        LaunchedEffect(Unit) {
+            readDistanceData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            Text (text = data.toString())
+        }
+    }
+
+    private fun readDistanceData(healthConnect: HealthConnect, callback: (Length?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readDistanceInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
             }
             callback(result)
         }
