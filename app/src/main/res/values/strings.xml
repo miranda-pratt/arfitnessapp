@@ -7,4 +7,105 @@
         \n \n
         The use of AR technology may make a user become distracted from their surroundings. Please play the games in a safe place away from obstacles and do not use the app while walking, near roads or while driving.
     </string>
+    <string name ="privacy_policy">
+        This privacy notice is effective from 24th January 2025.
+        \n \n
+        1.	About this notice\n
+            This privacy notice describes how the ActiveSphere app processes your personal data. In this notice we refer to the ActiveSphere app as the “app” and to the privacy notice as the “notice”.
+            This notice covers all areas of the app including the syncing of exercise data via Health Connect, the Augmented Reality (AR) fitness games and the achievements that are unlocked by completing tasks within the app.
+        \n \n
+        2.	Data we collect about you \n \n
+            2.1.	Personal and sensitive data \n
+                The app collects (with user permission), workout data through Health Connect. This data is collected from other health apps on your device, including but not limited to Samsung Health, Google Fit, Fitbit etc. These health apps connect to Health Connect and ActiveSphere can collect this information from other health apps through Health Connect.
+                The Health Connect data collected by ActiveSphere includes distance, exercise sessions, floors climbed, speed and steps. Each data type can only be collected from Health Connect with the user’s permission. The user can set their permissions upon first opening the ActiveSphere and can further alter these permissions at any point by navigating to the ‘settings’ section of the app.
+        \n \n
+            2.2.	 Usage data \n
+                Usage data is personal data that is collected as you use the app. This data is kept anonymous and is used for learning about how the app is used and for fixing bugs within the app. The data collected is listed below. \n
+                •	Errors that occur \n
+                •	Amount of time the app is used \n
+                •	Number of times that app has been opened \n
+                •	Time to initial display \n
+                •	Latency of Health Connect requests \n
+                •	Average session depth \n
+        \n \n
+        3.	Our purpose for using your personal data \n
+            The data collected is used in order to fulfil uses of the ActiveSphere app. The exercise data is used to unlock achievements within the app. The usage data is used to monitor how the app is used and to diagnose, troubleshoot and fix issues within the app.
+        \n \n
+        4.	How your data is stored and protected \n
+            We are committed to keeping your personal data secure. We put in place controls to protect the security of your data. Data is stored on the user’s device and only data mentioned in section 6 ‘sharing your personal data’ is shared to third parties.
+        \n \n
+        5.	Data retention \n
+            Data in the app is retained until you remove it. You have the right to request the deletion of your data within the app, either by uninstalling the app or by using the ‘remove my data’ feature in the settings.
+        \n \n
+        6.	Sharing your personal data \n
+            The app uses the third-party SDKs Health Connect and ARCore. Health Connect data is only read to, and not written to any other apps. This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy. To power the use of the AR fitness games, Google will process sensor data such as camera feed.
+        \n \n
+        7.	User rights under GDPR \n
+            The GDPR (general data protection regulation) gives user rights to individuals over their personal data. The table below details the principles of GDPR and how this app follows the law.
+    </string>
+    <string name = "privacy_policy_2">
+        8.	Changes to this privacy notice \n
+            Changes may be made to this notice when required. If a significant change occurs, we will display a prominent notice within the ActiveSphere app to notify you of these changes and how they would affect you and your data.
+        \n \n
+        9.	When the app will become inaccessible \n
+            This app will become inaccessible once the associated study has completed. This will be after the study end date on Friday 16th May 2025.
+        \n \n
+        10.	Contact information \n
+            For any questions or concerns regarding this privacy notice, please contact the developer, Miranda Pratt, with the details below.
+            activespherefitnessapp@gmail.com
+    </string>
+    <string name = "privacy_table_header_1">
+        GDPR Principle
+    </string>
+    <string name = "privacy_table_header_2">
+        How the app meets this principle
+    </string>
+    <string name = "privacy_row1_1">
+        Lawfulness, fairness and transparency
+    </string>
+    <string name = "privacy_row1_2">
+        The data collected is used for the app and the use is transparent as indicated in the privacy notice.
+    </string>
+    <string name = "privacy_row2_1">
+        Purpose limitations
+    </string>
+    <string name = "privacy_row2_2">
+        Data is only used for reasons as indicated in the privacy notice.
+    </string>
+    <string name = "privacy_row3_1">
+        Data minimisation
+    </string>
+    <string name = "privacy_row3_2">
+        Only the minimum amount of data needed for the app is collected.
+    </string>
+    <string name = "privacy_row4_1">
+        Accuracy
+    </string>
+    <string name = "privacy_row4_2">
+        Users can update data stored about them to ensure data is kept up-to-date.
+    </string>
+    <string name = "privacy_row5_1">
+        Storage Limitation
+    </string>
+    <string name = "privacy_row5_2">
+        Data is only kept for the amount of time that is needed and is deleted once the data is no longer needed.
+    </string>
+    <string name = "privacy_row6_1">
+        Integrity and confidentiality
+    </string>
+    <string name = "privacy_row6_2">
+        Data is stored in a way to ensure only authorised persons can access this data and to ensure data is not modified and hence remains accurate.
+    </string>
+    <string name = "privacy_row7_1">
+        Accountability
+    </string>
+    <string name = "privacy_row7_2">
+        The data controller is responsible for complying with GDPR.
+    </string>
+    <string name = "about_exercise_data">
+        Exercise data from Health Connect for the current day, measured from midnight to the current time.
+        \n
+        Please note that may data may be inaccurate / out of date due to delays syncing to Health Connect. If you have completed
+        a workout and data is not showing, please wait an hour and try again.
+    </string>
 </resources>

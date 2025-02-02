@@ -85,7 +85,7 @@ fun GetStartedButton(modifier: Modifier) {
     val context = LocalContext.current
     Button(
         onClick = {
-            val intent = Intent(context, HealthAndSafetyActivity::class.java)
+            val intent = Intent(context, PrivacyActivity::class.java)
             context.startActivity(intent)
         },
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),

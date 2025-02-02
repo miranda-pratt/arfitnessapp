@@ -1,30 +1,156 @@
 package com.example.activesphere
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.FloorsClimbedRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.units.Length
+import androidx.lifecycle.lifecycleScope
+import com.example.activesphere.Utils.DelayCallback
 import com.example.activesphere.ui.theme.ActiveSphereTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 class ExerciseDataActivity : ComponentActivity() {
+
+    private val permissions = setOf(
+        HealthPermission.getReadPermission(StepsRecord::class),
+        HealthPermission.getReadPermission(DistanceRecord::class),
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(FloorsClimbedRecord::class)
+    )
+
+    private val requestPermissionLauncher =
+        registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { grantedPermissions ->
+            if (grantedPermissions.containsAll(permissions)) {
+                checkPermissions() // Refresh permissions
+            }
+        }
+
+    enum class HealthConnectStatus {
+        HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
+    }
+
+    private var healthConnectStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
+    private var hasPermissions by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ActiveSphereTheme {
-                Scaffold (
+                val context = LocalContext.current
+                val healthConnect = HealthConnect(context)
+
+                val healthConnectStatus by remember { mutableStateOf(isHealthConnectAvailable(healthConnect)) }
+
+                LaunchedEffect(healthConnectStatus) {
+                    if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
+                        getPermissions(healthConnect) { granted ->
+                            hasPermissions = granted
+                        }
+                    }
+                }
+
+                Scaffold(
                     content = { padding ->
-                        Column (
+                        Column(
                             modifier = Modifier
-                                .padding(padding)
+                                .padding(10.dp)
+                                .verticalScroll(rememberScrollState())
                         ) {
-                            ExerciseDataScreen()
+                            Text(
+                                text = "Exercise Data",
+                                textAlign = TextAlign.Center,
+                                color = Color.Red,
+                                fontSize = 45.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .padding(vertical = 30.dp, horizontal = 40.dp)
+                            )
+                            Text(
+                                text = "Health Connect Status",
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE)
+                            {
+                                Text(
+                                    text = "Health Connect Unavailable. Redirecting to Google Play to download Health Connect."
+                                )
+                                Utils.delay(5, object : DelayCallback {
+                                    override fun afterDelay() {
+                                        // Do something after delay
+                                        // Optionally redirect to package installer to find a provider, for example:
+                                        val providerPackageName = "com.google.android.apps.healthdata"
+                                        val uriString = "market://details?id=$providerPackageName&url=healthconnect%3A%2F%2Fonboarding"
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW).apply {
+                                                setPackage("com.android.vending")
+                                                data = Uri.parse(uriString)
+                                                putExtra("overlay", true)
+                                                putExtra("callerId", context.packageName)
+                                            }
+                                        )
+                                    }
+                                })
+                            }
+                            else {
+                                DisplayHealthConnectStatus(hasPermissions)
+
+                                if (hasPermissions)
+                                {
+                                    DisplayStepsData(healthConnect)
+                                    DisplayDistanceData(healthConnect)
+                                    DisplayFloorsData(healthConnect)
+                                    DisplayExerciseData(healthConnect)
+
+                                    Text (
+                                        text = "About Exercise Data",
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                            .padding(vertical = 10.dp)
+                                    )
+
+                                    Text (
+                                        text = getString(R.string.about_exercise_data),
+                                        modifier = Modifier
+                                            .padding(bottom = 150.dp)
+                                    )
+                                }
+                            }
                         }
                     },
                     bottomBar = {
@@ -35,11 +161,219 @@ class ExerciseDataActivity : ComponentActivity() {
             }
         }
     }
-}
 
-@Composable
-fun ExerciseDataScreen(modifier: Modifier = Modifier) {
-    Text (
-        text = "Exercise Data Screen"
-    )
+    override fun onResume() {
+        super.onResume()
+        val healthConnect = HealthConnect(this)
+
+        healthConnectStatus = isHealthConnectAvailable(healthConnect)
+
+        if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
+            lifecycleScope.launch {
+                getPermissions(healthConnect) { granted ->
+                    hasPermissions = granted
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun DisplayHealthConnectStatus(hasPermissions: Boolean) {
+        Text(
+            text = if (hasPermissions) {
+                "Health Connect Permissions Granted"
+            } else {
+                "Health Connect Permissions Not Granted"
+            }
+        )
+
+        if (!hasPermissions) {
+            Button(
+                modifier = Modifier
+                    .padding(vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                onClick = {
+                    requestPermissions()
+                }) {
+                Text(
+                    text = "Request Permissions",
+                    color = Color.Black
+                )
+            }
+        } else {
+            Button(
+                modifier = Modifier
+                    .padding(vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                onClick = { healthConnectSettings() }) {
+                Text(
+                    text = "Open Health Connect to manage permissions",
+                    color = Color.Black
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun DisplayStepsData(healthConnect: HealthConnect) {
+        Text (
+            text = "Steps Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+        )
+        var data by remember { mutableStateOf<Long?>(null) }
+        LaunchedEffect(Unit) {
+            readStepsData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            Text (text = data.toString() + " steps" )
+        }
+    }
+
+    private fun readStepsData(healthConnect: HealthConnect, callback: (Long?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readStepsInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    @Composable
+    private fun DisplayDistanceData(healthConnect: HealthConnect) {
+        Text (text = "Distance Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+        )
+        var data by remember { mutableStateOf<Length?>(null) }
+        LaunchedEffect(Unit) {
+            readDistanceData(healthConnect) { result ->
+                data = result
+            }
+        }
+
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            Text (text = String.format("%.2f", data?.inKilometers) + " km")
+        }
+    }
+
+    private fun readDistanceData(healthConnect: HealthConnect, callback: (Length?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readDistanceInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    @Composable
+    private fun DisplayFloorsData(healthConnect: HealthConnect) {
+        Text (text = "Floors Climbed Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+        )
+        var data by remember { mutableStateOf<Double?>(null) }
+        LaunchedEffect(Unit) {
+            readFloorsData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            Text (text = data!!.toInt().toString() + " floors")
+        }
+    }
+
+    private fun readFloorsData(healthConnect: HealthConnect, callback: (Double?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.readFloorsClimbedInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    @Composable
+    private fun DisplayExerciseData(healthConnect: HealthConnect) {
+        Text (text = "Exercise Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp))
+        var data by remember { mutableStateOf <List<ExerciseSessionRecord>?>(null) }
+        val exerciseType = ExerciseType()
+        LaunchedEffect(Unit) {
+            readExerciseData(healthConnect) { result ->
+                data = result
+            }
+        }
+        if (data == null) {
+            Text (text = "No data available")
+        } else {
+            for (value in data!!)
+            {
+                val exerciseData = ExerciseData(value.startTime, value.endTime)
+                Text(text = exerciseType.getExerciseType(value.exerciseType) + " - " + exerciseData.getDurationOfExercise().toMinutes() + " minutes")
+            }
+        }
+    }
+
+    private fun readExerciseData(healthConnect: HealthConnect, callback: (List<ExerciseSessionRecord>?) -> Unit)  {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                // Testing line commented out to test with data for a whole week
+                //healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
+                healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+            }
+            callback(result)
+        }
+    }
+
+    private fun checkPermissions() {
+        val healthConnect = HealthConnect(this)
+        getPermissions(healthConnect) { granted ->
+            hasPermissions = granted
+        }
+    }
+
+    private fun isHealthConnectAvailable(healthConnect: HealthConnect): HealthConnectStatus {
+        return if (healthConnect.isHealthConnectAvailable()) {
+            HealthConnectStatus.HEALTH_CONNECT_AVAILABLE
+        } else {
+            HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
+        }
+    }
+
+    private fun getPermissions(healthConnect: HealthConnect, callback: (Boolean) -> Unit) {
+        val healthConnectClient = HealthConnectClient.getOrCreate(this)
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                healthConnect.canReadHealthConnectData(healthConnectClient)
+            }
+            callback(result)
+        }
+    }
+
+    private fun healthConnectSettings() {
+        val intent = Intent().apply {
+            action = "android.settings.APPLICATION_DETAILS_SETTINGS"
+            data = Uri.parse("package:com.google.android.apps.healthdata")
+        }
+        startActivity(intent)
+    }
+
+    private fun requestPermissions() {
+        val permissionStrings = permissions.map { it }.toSet()
+        requestPermissionLauncher.launch(permissionStrings)
+        checkPermissions()
+    }
 }

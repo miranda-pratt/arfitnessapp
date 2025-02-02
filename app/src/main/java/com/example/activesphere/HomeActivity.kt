@@ -74,4 +74,5 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 .padding(horizontal = 20.dp, vertical = 20.dp)
         )
     }
+
 }
