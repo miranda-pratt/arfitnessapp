@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -85,7 +87,9 @@ class ExerciseDataActivity : ComponentActivity() {
                 Scaffold(
                     content = { padding ->
                         Column(
-                            modifier = Modifier.padding(10.dp)
+                            modifier = Modifier
+                                .padding(10.dp)
+                                .verticalScroll(rememberScrollState())
                         ) {
                             Text(
                                 text = "Exercise Data",
@@ -132,6 +136,19 @@ class ExerciseDataActivity : ComponentActivity() {
                                     DisplayDistanceData(healthConnect)
                                     DisplayFloorsData(healthConnect)
                                     DisplayExerciseData(healthConnect)
+
+                                    Text (
+                                        text = "About Exercise Data",
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                            .padding(vertical = 10.dp)
+                                    )
+
+                                    Text (
+                                        text = getString(R.string.about_exercise_data),
+                                        modifier = Modifier
+                                            .padding(bottom = 150.dp)
+                                    )
                                 }
                             }
                         }
@@ -199,7 +216,12 @@ class ExerciseDataActivity : ComponentActivity() {
 
     @Composable
     private fun DisplayStepsData(healthConnect: HealthConnect) {
-        Text (text = "Steps Data")
+        Text (
+            text = "Steps Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+        )
         var data by remember { mutableStateOf<Long?>(null) }
         LaunchedEffect(Unit) {
             readStepsData(healthConnect) { result ->
@@ -209,7 +231,7 @@ class ExerciseDataActivity : ComponentActivity() {
         if (data == null) {
             Text (text = "No data available")
         } else {
-            Text (text = data.toString())
+            Text (text = data.toString() + " steps" )
         }
     }
 
@@ -224,17 +246,22 @@ class ExerciseDataActivity : ComponentActivity() {
 
     @Composable
     private fun DisplayDistanceData(healthConnect: HealthConnect) {
-        Text (text = "Distance Data")
+        Text (text = "Distance Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+        )
         var data by remember { mutableStateOf<Length?>(null) }
         LaunchedEffect(Unit) {
             readDistanceData(healthConnect) { result ->
                 data = result
             }
         }
+
         if (data == null) {
             Text (text = "No data available")
         } else {
-            Text (text = data.toString())
+            Text (text = String.format("%.2f", data?.inKilometers) + " km")
         }
     }
 
@@ -249,7 +276,11 @@ class ExerciseDataActivity : ComponentActivity() {
 
     @Composable
     private fun DisplayFloorsData(healthConnect: HealthConnect) {
-        Text (text = "Floors Climbed Data")
+        Text (text = "Floors Climbed Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+        )
         var data by remember { mutableStateOf<Double?>(null) }
         LaunchedEffect(Unit) {
             readFloorsData(healthConnect) { result ->
@@ -259,7 +290,7 @@ class ExerciseDataActivity : ComponentActivity() {
         if (data == null) {
             Text (text = "No data available")
         } else {
-            Text (text = data.toString())
+            Text (text = data!!.toInt().toString() + " floors")
         }
     }
 
@@ -274,7 +305,10 @@ class ExerciseDataActivity : ComponentActivity() {
 
     @Composable
     private fun DisplayExerciseData(healthConnect: HealthConnect) {
-        Text (text = "Exercise Data")
+        Text (text = "Exercise Data",
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(vertical = 10.dp))
         var data by remember { mutableStateOf <List<ExerciseSessionRecord>?>(null) }
         val exerciseType = ExerciseType()
         LaunchedEffect(Unit) {
@@ -287,7 +321,8 @@ class ExerciseDataActivity : ComponentActivity() {
         } else {
             for (value in data!!)
             {
-                Text(text = exerciseType.getExerciseType(value.exerciseType))
+                val exerciseData = ExerciseData(value.startTime, value.endTime)
+                Text(text = exerciseType.getExerciseType(value.exerciseType) + " - " + exerciseData.getDurationOfExercise().toMinutes() + " minutes")
             }
         }
     }
@@ -295,7 +330,9 @@ class ExerciseDataActivity : ComponentActivity() {
     private fun readExerciseData(healthConnect: HealthConnect, callback: (List<ExerciseSessionRecord>?) -> Unit)  {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(2).toInstant(), Instant.now())
+                // Testing line commented out to test with data for a whole week
+                //healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
+                healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
             }
             callback(result)
         }

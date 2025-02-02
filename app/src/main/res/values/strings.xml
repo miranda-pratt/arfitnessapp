@@ -102,4 +102,10 @@
     <string name = "privacy_row7_2">
         The data controller is responsible for complying with GDPR.
     </string>
+    <string name = "about_exercise_data">
+        Exercise data from Health Connect for the current day, measured from midnight to the current time.
+        \n
+        Please note that may data may be inaccurate / out of date due to delays syncing to Health Connect. If you have completed
+        a workout and data is not showing, please wait an hour and try again.
+    </string>
 </resources>
