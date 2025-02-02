@@ -3,17 +3,26 @@ package com.example.activesphere
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -22,8 +31,9 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.units.Length
-import com.example.activesphere.ui.theme.ActiveSphereTheme
 import androidx.lifecycle.lifecycleScope
+import com.example.activesphere.Utils.DelayCallback
+import com.example.activesphere.ui.theme.ActiveSphereTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,25 +85,54 @@ class ExerciseDataActivity : ComponentActivity() {
                 Scaffold(
                     content = { padding ->
                         Column(
-                            modifier = Modifier.padding(padding)
+                            modifier = Modifier.padding(10.dp)
                         ) {
-                            Text(text = "Exercise Data")
-
                             Text(
-                                text = when (healthConnectStatus) {
-                                    HealthConnectStatus.HEALTH_CONNECT_AVAILABLE -> "Health Connect Available"
-                                    HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE -> "Health Connect Unavailable"
-                                }
+                                text = "Exercise Data",
+                                textAlign = TextAlign.Center,
+                                color = Color.Red,
+                                fontSize = 45.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .padding(vertical = 30.dp, horizontal = 40.dp)
+                            )
+                            Text(
+                                text = "Health Connect Status",
+                                fontWeight = FontWeight.Bold
                             )
 
-                            DisplayHealthConnectStatus(hasPermissions)
-
-                            if (hasPermissions)
+                            if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE)
                             {
-                                DisplayStepsData(healthConnect)
-                                DisplayDistanceData(healthConnect)
-                                DisplayFloorsData(healthConnect)
-                                DisplayExerciseData(healthConnect)
+                                Text(
+                                    text = "Health Connect Unavailable. Redirecting to Google Play to download Health Connect."
+                                )
+                                Utils.delay(5, object : DelayCallback {
+                                    override fun afterDelay() {
+                                        // Do something after delay
+                                        // Optionally redirect to package installer to find a provider, for example:
+                                        val providerPackageName = "com.google.android.apps.healthdata"
+                                        val uriString = "market://details?id=$providerPackageName&url=healthconnect%3A%2F%2Fonboarding"
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW).apply {
+                                                setPackage("com.android.vending")
+                                                data = Uri.parse(uriString)
+                                                putExtra("overlay", true)
+                                                putExtra("callerId", context.packageName)
+                                            }
+                                        )
+                                    }
+                                })
+                            }
+                            else {
+                                DisplayHealthConnectStatus(hasPermissions)
+
+                                if (hasPermissions)
+                                {
+                                    DisplayStepsData(healthConnect)
+                                    DisplayDistanceData(healthConnect)
+                                    DisplayFloorsData(healthConnect)
+                                    DisplayExerciseData(healthConnect)
+                                }
                             }
                         }
                     },
@@ -125,19 +164,35 @@ class ExerciseDataActivity : ComponentActivity() {
     private fun DisplayHealthConnectStatus(hasPermissions: Boolean) {
         Text(
             text = if (hasPermissions) {
-                "Permissions Granted"
+                "Health Connect Permissions Granted"
             } else {
-                "Permissions Not Granted"
+                "Health Connect Permissions Not Granted"
             }
         )
 
         if (!hasPermissions) {
-            Button(onClick = { requestPermissions() }) {
-                Text(text = "Request Permissions")
+            Button(
+                modifier = Modifier
+                    .padding(vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                onClick = {
+                    requestPermissions()
+                }) {
+                Text(
+                    text = "Request Permissions",
+                    color = Color.Black
+                )
             }
         } else {
-            Button(onClick = { healthConnectSettings() }) {
-                Text(text = "Open Health Connect to manage permissions")
+            Button(
+                modifier = Modifier
+                    .padding(vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                onClick = { healthConnectSettings() }) {
+                Text(
+                    text = "Open Health Connect to manage permissions",
+                    color = Color.Black
+                )
             }
         }
     }
