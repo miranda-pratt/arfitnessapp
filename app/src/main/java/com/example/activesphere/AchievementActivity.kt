@@ -10,6 +10,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 class AchievementActivity : ComponentActivity() {
@@ -39,7 +44,13 @@ class AchievementActivity : ComponentActivity() {
 
 @Composable
 fun AchievementScreen(modifier: Modifier = Modifier) {
-    Text (
-        text = "Achievement Screen"
+    Text(
+        text = "Achievements",
+        textAlign = TextAlign.Center,
+        color = Color.Red,
+        fontSize = 45.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .padding(vertical = 30.dp, horizontal = 40.dp)
     )
 }
