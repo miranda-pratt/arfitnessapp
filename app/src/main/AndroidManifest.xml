@@ -5,9 +5,8 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
-    <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- Health Connect Permissions -->
+    <uses-permission android:name="android.permission.CAMERA" /> <!-- Health Connect Permissions -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED" />
@@ -30,6 +29,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ActiveSphere"
         tools:targetApi="31">
+        <activity
+            android:name=".BalloonPoppingGameActivity"
+            android:exported="false" />
         <activity
             android:name=".DragonFightingActivity"
             android:exported="false" />
@@ -81,9 +83,13 @@
         </activity>
         <activity android:name=".AchievementActivity" />
         <activity android:name=".SettingsActivity" />
-        <!-- "AR Optional" app, contains non-AR features that can be used when
-         "Google Play Services for AR" (ARCore) is not available. -->
-        <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <!--
+ "AR Optional" app, contains non-AR features that can be used when
+         "Google Play Services for AR" (ARCore) is not available.
+        -->
+        <meta-data
+            android:name="com.google.ar.core"
+            android:value="optional" />
     </application>
 
 </manifest>

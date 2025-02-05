@@ -60,7 +60,8 @@ class BalloonPoppingActivity : ComponentActivity() {
                             )
                             Button(
                                 onClick = {
-
+                                    val intent = Intent(context, BalloonPoppingGameActivity::class.java)
+                                    context.startActivity(intent)
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
                                 modifier = Modifier
