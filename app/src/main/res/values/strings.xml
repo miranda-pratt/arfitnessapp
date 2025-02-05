@@ -108,4 +108,11 @@
         Please note that may data may be inaccurate / out of date due to delays syncing to Health Connect. If you have completed
         a workout and data is not showing, please wait an hour and try again.
     </string>
+    <string name = "balloon_popping_game">
+    In this game, AR is used to overlay game elements over your real-world environment. This uses your phone\'s camera. If the game doesn\'t work, please enable the camera permission for the app.
+    \n \n
+    The game works by displaying balloons on the screen. The aim is to pop as many balloons as possible to get the most points possible before the timer runs out.
+    \n \n
+    Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
+    </string>
 </resources>
