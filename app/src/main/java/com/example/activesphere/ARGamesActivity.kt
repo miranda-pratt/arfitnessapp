@@ -1,5 +1,6 @@
 package com.example.activesphere
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +58,8 @@ class ARGamesActivity : ComponentActivity() {
 
 @Composable
 fun ARGamesScreen() {
+    val context = LocalContext.current
+
     Text(
         text = "AR Fitness Games",
         textAlign = TextAlign.Center,
@@ -70,6 +74,8 @@ fun ARGamesScreen() {
     Button(
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         onClick = {
+            val intent = Intent(context, BalloonPoppingActivity::class.java)
+            context.startActivity(intent)
         },
         contentPadding = (PaddingValues(horizontal = 40.dp, vertical = 20.dp)),
         modifier = Modifier
@@ -102,6 +108,8 @@ fun ARGamesScreen() {
     Button(
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         onClick = {
+            val intent = Intent(context, EnemyDodgingActivity::class.java)
+            context.startActivity(intent)
         },
         contentPadding = (PaddingValues(horizontal = 40.dp, vertical = 20.dp)),
         modifier = Modifier
@@ -134,6 +142,8 @@ fun ARGamesScreen() {
     Button(
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         onClick = {
+            val intent = Intent(context, DragonFightingActivity::class.java)
+            context.startActivity(intent)
         },
         contentPadding = (PaddingValues(horizontal = 40.dp, vertical = 20.dp)),
         modifier = Modifier

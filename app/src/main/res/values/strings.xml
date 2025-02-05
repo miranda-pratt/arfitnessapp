@@ -7,7 +7,7 @@
         \n \n
         The use of AR technology may make a user become distracted from their surroundings. Please play the games in a safe place away from obstacles and do not use the app while walking, near roads or while driving.
     </string>
-    <string name ="privacy_policy">
+    <string name="privacy_policy">
         This privacy notice is effective from 24th January 2025.
         \n \n
         1.	About this notice\n
@@ -43,7 +43,7 @@
         7.	User rights under GDPR \n
             The GDPR (general data protection regulation) gives user rights to individuals over their personal data. The table below details the principles of GDPR and how this app follows the law.
     </string>
-    <string name = "privacy_policy_2">
+    <string name="privacy_policy_2">
         8.	Changes to this privacy notice \n
             Changes may be made to this notice when required. If a significant change occurs, we will display a prominent notice within the ActiveSphere app to notify you of these changes and how they would affect you and your data.
         \n \n
@@ -54,55 +54,55 @@
             For any questions or concerns regarding this privacy notice, please contact the developer, Miranda Pratt, with the details below.
             activespherefitnessapp@gmail.com
     </string>
-    <string name = "privacy_table_header_1">
+    <string name="privacy_table_header_1">
         GDPR Principle
     </string>
-    <string name = "privacy_table_header_2">
+    <string name="privacy_table_header_2">
         How the app meets this principle
     </string>
-    <string name = "privacy_row1_1">
+    <string name="privacy_row1_1">
         Lawfulness, fairness and transparency
     </string>
-    <string name = "privacy_row1_2">
+    <string name="privacy_row1_2">
         The data collected is used for the app and the use is transparent as indicated in the privacy notice.
     </string>
-    <string name = "privacy_row2_1">
+    <string name="privacy_row2_1">
         Purpose limitations
     </string>
-    <string name = "privacy_row2_2">
+    <string name="privacy_row2_2">
         Data is only used for reasons as indicated in the privacy notice.
     </string>
-    <string name = "privacy_row3_1">
+    <string name="privacy_row3_1">
         Data minimisation
     </string>
-    <string name = "privacy_row3_2">
+    <string name="privacy_row3_2">
         Only the minimum amount of data needed for the app is collected.
     </string>
-    <string name = "privacy_row4_1">
+    <string name="privacy_row4_1">
         Accuracy
     </string>
-    <string name = "privacy_row4_2">
+    <string name="privacy_row4_2">
         Users can update data stored about them to ensure data is kept up-to-date.
     </string>
-    <string name = "privacy_row5_1">
+    <string name="privacy_row5_1">
         Storage Limitation
     </string>
-    <string name = "privacy_row5_2">
+    <string name="privacy_row5_2">
         Data is only kept for the amount of time that is needed and is deleted once the data is no longer needed.
     </string>
-    <string name = "privacy_row6_1">
+    <string name="privacy_row6_1">
         Integrity and confidentiality
     </string>
-    <string name = "privacy_row6_2">
+    <string name="privacy_row6_2">
         Data is stored in a way to ensure only authorised persons can access this data and to ensure data is not modified and hence remains accurate.
     </string>
-    <string name = "privacy_row7_1">
+    <string name="privacy_row7_1">
         Accountability
     </string>
-    <string name = "privacy_row7_2">
+    <string name="privacy_row7_2">
         The data controller is responsible for complying with GDPR.
     </string>
-    <string name = "about_exercise_data">
+    <string name="about_exercise_data">
         Exercise data from Health Connect for the current day, measured from midnight to the current time.
         \n
         Please note that may data may be inaccurate / out of date due to delays syncing to Health Connect. If you have completed
