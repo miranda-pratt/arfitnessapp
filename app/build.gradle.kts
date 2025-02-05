@@ -13,7 +13,6 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -50,6 +49,7 @@ android {
 }
 
 dependencies {
+    implementation ("com.google.ar:core:1.47.0")
     implementation("androidx.health.connect:connect-client:1.0.0-alpha11")
     implementation("androidx.appcompat:appcompat:1.7.0-beta01")
     implementation("androidx.compose.ui:ui:1.6.0")
