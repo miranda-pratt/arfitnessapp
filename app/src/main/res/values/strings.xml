@@ -122,4 +122,13 @@
     \n \n
     Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
     </string>
+    <string name = "dragon_fighting_game">
+    In this game, AR is used to overlay game elements over your real-world environment. This uses your phone\'s camera. If the game doesn\'t work, please enable the camera permission for the app.
+    \n \n
+    The game works by displaying an imaginary dragon on the screen. The aim is to punch the dragon as much as you can to earn as many points as possible.
+    \n \n
+    Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
+    </string>
+
+
 </resources>
