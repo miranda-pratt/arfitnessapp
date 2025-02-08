@@ -12,7 +12,7 @@ class ARHelper (
     private val features: Set<Session.Feature> = setOf()
 ) : DefaultLifecycleObserver {
     private var installRequested = false
-    private var session: Session? = null
+    var session: Session? = null
     var exceptionCallback: ((Exception) -> Unit)? = null
     private var beforeSessionResume: ((Session) -> Unit)? = null
     private val cameraPermissionHelper = CameraPermissionHelper()
@@ -53,5 +53,11 @@ class ARHelper (
         } catch (e: CameraNotAvailableException) {
             exceptionCallback?.invoke(e)
         }
+    }
+
+    override fun onDestroy(owner: LifecycleOwner) {
+        super.onDestroy(owner)
+        session?.close()
+        session = null
     }
 }
