@@ -1,8 +1,6 @@
 package com.example.activesphere
 
 import android.app.Activity
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.ar.core.ArCoreApk
@@ -19,7 +17,7 @@ class ARHelper (
     private var beforeSessionResume: ((Session) -> Unit)? = null
     private val cameraPermissionHelper = CameraPermissionHelper()
 
-    fun tryCreateSession(): Session? {
+    private fun tryCreateSession(): Session? {
         // The app must have been given the CAMERA permission. If we don't have it yet, request it.
         if (!cameraPermissionHelper.hasCameraPermission(activity)) {
             cameraPermissionHelper.requestCameraPermission(activity)
@@ -54,19 +52,6 @@ class ARHelper (
             this.session = session
         } catch (e: CameraNotAvailableException) {
             exceptionCallback?.invoke(e)
-        }
-    }
-
-    fun onRequestPermissionsResult(
-    ) {
-        if (!cameraPermissionHelper.hasCameraPermission(activity)) {
-            Toast.makeText(activity, "Camera permission is needed to run this application", Toast.LENGTH_LONG)
-                .show()
-            if (!cameraPermissionHelper.shouldShowRequestPermissionRationale(activity)) {
-                // Permission denied with checking "Do not ask again".
-                cameraPermissionHelper.launchPermissionSettings(activity)
-            }
-            activity.finish()
         }
     }
 }

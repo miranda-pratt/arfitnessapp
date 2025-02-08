@@ -1,12 +1,15 @@
 package com.example.activesphere
 
 import android.content.ContentValues.TAG
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.Manifest
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -18,37 +21,44 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.lifecycleScope
+import androidx.core.content.ContextCompat
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 import com.google.ar.core.ArCoreApk
-import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.UnavailableApkTooOldException
 import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
-import kotlinx.coroutines.launch
 
 class BalloonPoppingGameActivity : ComponentActivity() {
 
     private var isARAvailable by mutableStateOf(false)
-    var mUserRequestedInstall = true
-    lateinit var arCoreSessionHelper: ARHelper
+    private lateinit var arCoreSessionHelper: ARHelper
+    private var ARStatus by mutableStateOf("")
+
+    private val cameraPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            Toast.makeText(this, "Camera permission granted", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Camera permission denied, please enable camera for AR.", Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        requestCameraPermission()
+
         arCoreSessionHelper = ARHelper(this)
+        checkARAvailability()
 
         arCoreSessionHelper.exceptionCallback =
             { exception ->
-                val message =
-                    when (exception) {
+                ARStatus = when (exception) {
                         is UnavailableUserDeclinedInstallationException ->
                             "Please install Google Play Services for AR"
                         is UnavailableApkTooOldException -> "Please update ARCore"
@@ -58,8 +68,8 @@ class BalloonPoppingGameActivity : ComponentActivity() {
                         else -> "Failed to create AR session: $exception"
                     }
                 Log.e(TAG, "ARCore threw an exception", exception)
-                //view.snackbarHelper.showError(this, message)
             }
+
 
         enableEdgeToEdge()
         setContent {
@@ -83,22 +93,10 @@ class BalloonPoppingGameActivity : ComponentActivity() {
                                     .padding(vertical = 50.dp, horizontal = 20.dp)
                             )
 
-                            isARAvailable()
-                            val isARAvailableText: String = if (isARAvailable) {
-                                "AR is available"
-                            } else {
-                                "AR is not available"
-                            }
-
-                            Text (
-                                text = isARAvailableText
+                            Text(
+                                text = ARStatus,
+                                color = if (isARAvailable) Color.Green else Color.Red,
                             )
-
-                            if (isARAvailable)
-                            {
-                               arCoreSessionHelper.tryCreateSession()
-                            }
-
                         }
                     }
                 )
@@ -106,15 +104,34 @@ class BalloonPoppingGameActivity : ComponentActivity() {
         }
     }
 
-    private fun isARAvailable(){
+    override fun onResume() {
+      super.onResume()
+      requestCameraPermission()
+      checkARAvailability()
+    }
+
+    private fun requestCameraPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA) // Request permission
+        }
+    }
+
+    private fun checkARAvailability(){
+        val hasCameraPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+        if (!hasCameraPermission) {
+            ARStatus = "Camera permission is required for AR"
+            return
+        }
+
         ArCoreApk.getInstance().checkAvailabilityAsync(this) { availability ->
-            if (availability.isSupported) {
-                isARAvailable = true
-                println("True")
+            isARAvailable = availability.isSupported
+            ARStatus = if (isARAvailable)
+            {
+                "AR is available on this device"
             }
             else {
-                isARAvailable = false
-                println("False")
+                "Sorry, AR is not available on this device"
             }
         }
     }
