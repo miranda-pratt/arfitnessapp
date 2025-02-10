@@ -3,8 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- AR Permissions -->
     <uses-feature
+        android:name="android.hardware.camera.ar"
+        android:required="true" />
+    <uses-feature
         android:name="android.hardware.camera"
-        android:required="false" />
+        android:required="true" />
 
     <uses-permission android:name="android.permission.CAMERA" /> <!-- Health Connect Permissions -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -31,6 +34,7 @@
         tools:targetApi="31">
         <activity
             android:name=".BalloonPoppingGameActivity"
+            android:theme="@style/Theme.AppCompat.NoActionBar"
             android:exported="false" />
         <activity
             android:name=".DragonFightingActivity"
@@ -89,7 +93,7 @@
         -->
         <meta-data
             android:name="com.google.ar.core"
-            android:value="optional" />
+            android:value="required" />
     </application>
 
 </manifest>
