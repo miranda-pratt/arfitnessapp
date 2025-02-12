@@ -331,8 +331,8 @@ class ExerciseDataActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 // Testing line commented out to test with data for a whole week
-                //healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
-                healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+                healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
+                //healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
             }
             callback(result)
         }

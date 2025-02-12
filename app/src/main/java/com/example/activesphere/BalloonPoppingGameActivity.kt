@@ -20,18 +20,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
@@ -80,13 +84,130 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             Toast.makeText(this, "Camera permission granted", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "Camera permission denied, please enable camera for AR.", Toast.LENGTH_LONG).show()
+            requestCameraPermission()
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        this.releaseCamera()
         setContentView(R.layout.activity_balloon_popping_game)
+        arCoreSessionHelper = ARHelper(this)
+        checkARAvailability()
+        session = arCoreSessionHelper.tryCreateSession()
+            arCoreSessionHelper.exceptionCallback =
+            { exception ->
+                ARStatus = when (exception) {
+                        is UnavailableUserDeclinedInstallationException ->
+                            "Please install Google Play Services for AR"
+                        is UnavailableApkTooOldException -> "Please update ARCore"
+                        is UnavailableSdkTooOldException -> "Please update this app"
+                        is UnavailableDeviceNotCompatibleException -> "This device does not support AR"
+                        is CameraNotAvailableException -> "Camera not available. Try restarting the app."
+                        else -> "Failed to create AR session: $exception"
+                    }
+                Log.e(TAG, "ARCore threw an exception", exception)
+            }
+
+            findViewById<ComposeView>(R.id.my_composable).setContent {
+            MaterialTheme {
+                Surface {
+                    Text(
+                        text = ARStatus,
+                        color = if (isARAvailable) Color.Green else Color.Red,
+                        modifier = Modifier
+                            .zIndex(-1f)
+                    )
+                }
+            }
+        }
     }
+
+
+    override fun onResume() {
+        super.onResume()
+        requestCameraPermission()
+        checkARAvailability()
+        try {
+            session?.resume()
+        } catch (e: CameraNotAvailableException) {
+            Log.e("AR", "Camera not available. Closing app.")
+            finish()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try {
+            session?.pause()  // Pause the AR session
+        } catch (e: Exception) {
+            Log.e("AR", "Error stopping session: ${e.message}")
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        session?.close()
+        releaseCamera()
+    }
+
+    private fun requestCameraPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA) // Request permission
+        }
+    }
+
+    private fun checkARAvailability(){
+        val hasCameraPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+        if (!hasCameraPermission) {
+            ARStatus = "Camera permission is required for AR"
+            return
+        }
+
+        ArCoreApk.getInstance().checkAvailabilityAsync(this) { availability ->
+            isARAvailable = availability.isSupported
+            ARStatus = if (isARAvailable)
+            {
+                "AR is available on this device"
+            }
+            else {
+                "Sorry, AR is not available on this device"
+            }
+        }
+    }
+
+    private fun releaseCamera() {
+        val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        try {
+            for (cameraId in cameraManager.cameraIdList) {
+                val cameraDevice = if (ActivityCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.CAMERA
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    return
+                } else {
+                    cameraManager.openCamera(cameraId, object : CameraDevice.StateCallback() {
+                        override fun onOpened(camera: CameraDevice) {
+                            camera.close()
+                        }
+                        override fun onError(camera: CameraDevice, error: Int) {}
+                        override fun onDisconnected(camera: CameraDevice) {}
+                    }, null)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("Camera", "Failed to release camera: ${e.message}")
+        }
+    }
+}
+
+
+
+
+
+
 //
 ////        val sceneView = findViewById<ARSceneView>(R.id.sceneView)
 ////        sceneView.bringToFront()
@@ -245,81 +366,3 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 //        }
 //    }
 //
-//    override fun onResume() {
-//      super.onResume()
-//      requestCameraPermission()
-//      checkARAvailability()
-//        try {
-//            session?.resume()
-//        } catch (e: CameraNotAvailableException) {
-//            Log.e("AR", "Camera not available. Closing app.")
-//            finish()
-//        }
-//    }
-//
-//    override fun onPause() {
-//        super.onPause()
-//        try {
-//            session?.pause()  // Pause the AR session
-//        } catch (e: Exception) {
-//            Log.e("AR", "Error stopping session: ${e.message}")
-//        }
-//    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        session?.close()
-        releaseCamera()
-    }
-
-    private fun requestCameraPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA) // Request permission
-        }
-    }
-
-    private fun checkARAvailability(){
-        val hasCameraPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-
-        if (!hasCameraPermission) {
-            ARStatus = "Camera permission is required for AR"
-            return
-        }
-
-        ArCoreApk.getInstance().checkAvailabilityAsync(this) { availability ->
-            isARAvailable = availability.isSupported
-            ARStatus = if (isARAvailable)
-            {
-                "AR is available on this device"
-            }
-            else {
-                "Sorry, AR is not available on this device"
-            }
-        }
-    }
-
-    private fun releaseCamera() {
-        val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        try {
-            for (cameraId in cameraManager.cameraIdList) {
-                val cameraDevice = if (ActivityCompat.checkSelfPermission(
-                        this,
-                        Manifest.permission.CAMERA
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    return
-                } else {
-                    cameraManager.openCamera(cameraId, object : CameraDevice.StateCallback() {
-                        override fun onOpened(camera: CameraDevice) {
-                            camera.close()
-                        }
-                        override fun onError(camera: CameraDevice, error: Int) {}
-                        override fun onDisconnected(camera: CameraDevice) {}
-                    }, null)
-                }
-            }
-        } catch (e: Exception) {
-            Log.e("Camera", "Failed to release camera: ${e.message}")
-        }
-    }
-}
