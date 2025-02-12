@@ -8,6 +8,7 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="true" />
+    <uses-feature android:name="android.hardware.vr.high_performance" android:required="true" />
 
     <uses-permission android:name="android.permission.CAMERA" /> <!-- Health Connect Permissions -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -87,13 +88,11 @@
         </activity>
         <activity android:name=".AchievementActivity" />
         <activity android:name=".SettingsActivity" />
-        <!--
- "AR Optional" app, contains non-AR features that can be used when
-         "Google Play Services for AR" (ARCore) is not available.
-        -->
+
         <meta-data
             android:name="com.google.ar.core"
-            android:value="required" />
+            android:value="required"
+            tools:replace="android:value"/>
     </application>
 
 </manifest>

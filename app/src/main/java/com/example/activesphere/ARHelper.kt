@@ -6,6 +6,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
+import java.util.EnumSet
 
 class ARHelper (
     val activity: Activity,
@@ -17,7 +18,7 @@ class ARHelper (
     private var beforeSessionResume: ((Session) -> Unit)? = null
     private val cameraPermissionHelper = CameraPermissionHelper()
 
-    private fun tryCreateSession(): Session? {
+    public fun tryCreateSession(): Session? {
         // The app must have been given the CAMERA permission. If we don't have it yet, request it.
         if (!cameraPermissionHelper.hasCameraPermission(activity)) {
             cameraPermissionHelper.requestCameraPermission(activity)
@@ -37,7 +38,7 @@ class ARHelper (
                 }
             }
             // Create a session if Google Play Services for AR is installed and up to date.
-            Session(activity, features)
+            Session(activity, EnumSet.of(Session.Feature.SHARED_CAMERA))
         } catch (e: Exception) {
             exceptionCallback?.invoke(e)
             null
@@ -52,6 +53,7 @@ class ARHelper (
             this.session = session
         } catch (e: CameraNotAvailableException) {
             exceptionCallback?.invoke(e)
+            session.close()
         }
     }
 
