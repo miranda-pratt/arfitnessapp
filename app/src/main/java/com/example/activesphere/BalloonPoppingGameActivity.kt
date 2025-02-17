@@ -5,6 +5,7 @@ import android.content.ContentValues.TAG
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
+import android.view.MotionEvent
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -32,12 +33,17 @@ import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
 import io.github.sceneview.ar.ARScene
 import io.github.sceneview.ar.rememberARCameraNode
+import io.github.sceneview.collision.HitResult
+import io.github.sceneview.math.Position
+import io.github.sceneview.node.CylinderNode
+import io.github.sceneview.node.ModelNode
 import io.github.sceneview.rememberCollisionSystem
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
+import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberRenderer
 import io.github.sceneview.rememberScene
 import io.github.sceneview.rememberView
@@ -110,7 +116,19 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                             cameraNode = rememberARCameraNode(engine),
 
-                            )
+                            childNodes = rememberNodes {
+                                add(
+                                    ModelNode(
+                                        // Load it from a binary .glb in the asset files
+                                        modelInstance = modelLoader.createModelInstance(
+                                            assetFileLocation = "models/balloon.glb"
+                                        ),
+                                        scaleToUnits = 0.2f,
+                                        centerOrigin = Position(x = 0.0f, y = 0.0f, z = 0.0f)
+                                    )
+                                )
+                            },
+                        )
                     }
                     else {
                         Text(
