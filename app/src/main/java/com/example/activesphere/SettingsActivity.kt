@@ -1,5 +1,6 @@
 package com.example.activesphere
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -54,6 +55,36 @@ class SettingsActivity : ComponentActivity() {
                                 }) {
                                 Text(
                                     text = "Open Health Connect to manage data and permissions",
+                                    color = Color.Black
+                                )
+                            }
+
+                            Button(
+                                modifier = Modifier
+                                    .padding(vertical = 10.dp, horizontal = 5.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                                onClick = {
+                                    val intent = Intent(context, PrivacyActivity::class.java)
+                                    intent.putExtra("displaySettingsPage",true)
+                                    startActivity(intent)
+                                }) {
+                                Text(
+                                    text = "View privacy policy",
+                                    color = Color.Black
+                                )
+                            }
+
+                            Button(
+                                modifier = Modifier
+                                    .padding(vertical = 10.dp, horizontal = 5.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                                onClick = {
+                                    val intent = Intent(context, HealthAndSafetyActivity::class.java)
+                                    intent.putExtra("displaySettingsPage",true)
+                                    startActivity(intent)
+                                }) {
+                                Text(
+                                    text = "View health and safety notice",
                                     color = Color.Black
                                 )
                             }
