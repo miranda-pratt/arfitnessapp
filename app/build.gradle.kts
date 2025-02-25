@@ -13,7 +13,6 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -40,7 +39,7 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.1"
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
     packaging {
         resources {
@@ -50,6 +49,8 @@ android {
 }
 
 dependencies {
+    implementation("io.github.sceneview:arsceneview:2.2.1")
+    implementation("com.google.ar:core:1.47.0")
     implementation("androidx.health.connect:connect-client:1.0.0-alpha11")
     implementation("androidx.appcompat:appcompat:1.7.0-beta01")
     implementation("androidx.compose.ui:ui:1.6.0")
@@ -57,7 +58,6 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.4.0-alpha01")
     implementation("androidx.compose.ui:ui-tooling-preview:1.6.0")
     implementation("androidx.activity:activity-ktx:1.7.2")
-    implementation("androidx.fragment:fragment-ktx:1.5.7")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

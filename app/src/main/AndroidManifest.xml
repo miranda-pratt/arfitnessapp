@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Health Connect Permissions -->
+    <!-- AR Permissions -->
+    <uses-feature
+        android:name="android.hardware.camera.ar"
+        android:required="true" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="true" />
+    <uses-feature android:name="android.hardware.vr.high_performance" android:required="true" />
+
+    <uses-permission android:name="android.permission.CAMERA" /> <!-- Health Connect Permissions -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED" />
@@ -24,6 +33,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ActiveSphere"
         tools:targetApi="31">
+        <activity
+            android:name=".BalloonPoppingGameActivity"
+            android:theme="@style/Theme.AppCompat.NoActionBar"
+            android:exported="false" />
         <activity
             android:name=".DragonFightingActivity"
             android:exported="false" />
@@ -75,6 +88,11 @@
         </activity>
         <activity android:name=".AchievementActivity" />
         <activity android:name=".SettingsActivity" />
+
+        <meta-data
+            android:name="com.google.ar.core"
+            android:value="required"
+            tools:replace="android:value"/>
     </application>
 
 </manifest>

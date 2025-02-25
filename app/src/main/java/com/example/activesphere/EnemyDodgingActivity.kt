@@ -30,10 +30,11 @@ class EnemyDodgingActivity : ComponentActivity() {
         setContent {
             ActiveSphereTheme {
                 Scaffold (
-                    content = {
+                    content = { padding ->
                         val context = LocalContext.current
                         Column (
                             modifier = Modifier
+                                .padding(padding)
                                 .verticalScroll(rememberScrollState())
                         )
                         {

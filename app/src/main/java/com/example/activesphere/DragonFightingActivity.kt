@@ -30,11 +30,12 @@ class DragonFightingActivity : ComponentActivity() {
         setContent {
             ActiveSphereTheme {
                 Scaffold (
-                    content = {
+                    content = { padding ->
                         val context = LocalContext.current
                         Column (
                             modifier = Modifier
-                                .verticalScroll(rememberScrollState())
+                                .padding(padding)
+                                .verticalScroll(rememberScrollState()),
                         )
                         {
                             Text(
