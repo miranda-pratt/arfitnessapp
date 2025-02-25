@@ -6,15 +6,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.activesphere.ExerciseDataActivity.Companion.healthConnectSettings
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 class SettingsActivity : ComponentActivity() {
@@ -27,9 +31,32 @@ class SettingsActivity : ComponentActivity() {
                     content = { padding ->
                         Column (
                             modifier = Modifier
-                                .padding(padding)
+                                .padding(horizontal = 10.dp, vertical = 20.dp)
                         ) {
-                            SettingsScreen()
+                            Text(
+                                text = "Settings",
+                                textAlign = TextAlign.Center,
+                                color = Color.Red,
+                                fontSize = 45.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .padding(vertical = 30.dp, horizontal = 40.dp)
+                            )
+
+                            val context = LocalContext.current
+
+                            Button(
+                                modifier = Modifier
+                                    .padding(vertical = 10.dp, horizontal = 5.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                                onClick = {
+                                    healthConnectSettings(context)
+                                }) {
+                                Text(
+                                    text = "Open Health Connect to manage data and permissions",
+                                    color = Color.Black
+                                )
+                            }
                         }
                     },
                     bottomBar = {
@@ -40,17 +67,4 @@ class SettingsActivity : ComponentActivity() {
             }
         }
     }
-}
-
-@Composable
-fun SettingsScreen() {
-    Text(
-        text = "Settings",
-        textAlign = TextAlign.Center,
-        color = Color.Red,
-        fontSize = 45.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier
-            .padding(vertical = 30.dp, horizontal = 40.dp)
-    )
 }

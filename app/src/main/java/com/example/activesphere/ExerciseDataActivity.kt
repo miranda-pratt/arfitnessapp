@@ -1,5 +1,6 @@
 package com.example.activesphere
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat.startActivity
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -128,7 +130,7 @@ class ExerciseDataActivity : ComponentActivity() {
                                 })
                             }
                             else {
-                                DisplayHealthConnectStatus(hasPermissions)
+                                DisplayHealthConnectStatus(hasPermissions, context)
 
                                 if (hasPermissions)
                                 {
@@ -178,7 +180,7 @@ class ExerciseDataActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun DisplayHealthConnectStatus(hasPermissions: Boolean) {
+    private fun DisplayHealthConnectStatus(hasPermissions: Boolean, context: Context) {
         Text(
             text = if (hasPermissions) {
                 "Health Connect Permissions Granted"
@@ -205,7 +207,7 @@ class ExerciseDataActivity : ComponentActivity() {
                 modifier = Modifier
                     .padding(vertical = 10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
-                onClick = { healthConnectSettings() }) {
+                onClick = { healthConnectSettings(context) }) {
                 Text(
                     text = "Open Health Connect to manage permissions",
                     color = Color.Black
@@ -363,12 +365,14 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
-    private fun healthConnectSettings() {
-        val intent = Intent().apply {
-            action = "android.settings.APPLICATION_DETAILS_SETTINGS"
-            data = Uri.parse("package:com.google.android.apps.healthdata")
+    companion object {
+        fun healthConnectSettings(context : Context) {
+            val intent = Intent().apply {
+                action = "android.settings.APPLICATION_DETAILS_SETTINGS"
+                data = Uri.parse("package:com.google.android.apps.healthdata")
+            }
+            context.startActivity(intent)
         }
-        startActivity(intent)
     }
 
     private fun requestPermissions() {
