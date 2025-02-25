@@ -1,9 +1,12 @@
 package com.example.activesphere
 
 import android.app.Activity
+import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.ar.core.ArCoreApk
+import com.google.ar.core.CameraConfig
+import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import java.util.EnumSet
@@ -38,22 +41,31 @@ class ARHelper (
                 }
             }
             // Create a session if Google Play Services for AR is installed and up to date.
-            Session(activity, EnumSet.of(Session.Feature.SHARED_CAMERA))
+            return Session(activity)
+//            val cameraConfigFilter = CameraConfigFilter(session)
+//            val availableConfigs = session?.getSupportedCameraConfigs(cameraConfigFilter)
+//
+//            if (availableConfigs != null) {
+//                for (config in availableConfigs) {
+//                    Log.d("ARCore", "Available CameraConfig: ${config.cameraId}, Facing: ${config.facingDirection}")
+//                }
+//            }
+//            return session
         } catch (e: Exception) {
             exceptionCallback?.invoke(e)
-            null
+            return null
         }
     }
 
     override fun onResume(owner: LifecycleOwner) {
-        val session = this.session ?: tryCreateSession() ?: return
+        val session = this.session ?: tryCreateSession() ?:return
         try {
             beforeSessionResume?.invoke(session)
-            session.resume()
+            session?.resume()
             this.session = session
         } catch (e: CameraNotAvailableException) {
             exceptionCallback?.invoke(e)
-            session.close()
+            session?.close()
         }
     }
 

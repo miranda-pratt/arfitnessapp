@@ -3,9 +3,10 @@ package com.example.activesphere
 import android.Manifest
 import android.content.ContentValues.TAG
 import android.content.pm.PackageManager
+import android.opengl.GLES11Ext
+import android.opengl.GLES20
 import android.os.Bundle
 import android.util.Log
-import android.view.MotionEvent
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,18 +26,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
+import com.google.android.filament.IndirectLight
+import com.google.android.filament.LightManager
 import com.google.ar.core.ArCoreApk
+import com.google.ar.core.CameraConfigFilter
+import com.google.ar.core.Config
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.UnavailableApkTooOldException
 import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
+import io.github.sceneview.SceneView
 import io.github.sceneview.ar.ARScene
 import io.github.sceneview.ar.rememberARCameraNode
-import io.github.sceneview.collision.HitResult
+import io.github.sceneview.managers.color
 import io.github.sceneview.math.Position
-import io.github.sceneview.node.CylinderNode
+import io.github.sceneview.node.LightNode
 import io.github.sceneview.node.ModelNode
 import io.github.sceneview.rememberCollisionSystem
 import io.github.sceneview.rememberEngine
@@ -67,9 +74,28 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         arCoreSessionHelper = ARHelper(this)
-        if (checkARAvailability()) {
-            session = arCoreSessionHelper.tryCreateSession()
+
+        if (session != null) {
+            session?.pause()
         }
+        session?.close()
+        session = null
+
+        this.session = arCoreSessionHelper.tryCreateSession()
+        session?.apply {
+            val version = GLES20.glGetString(GLES20.GL_VERSION)
+            Log.d("OpenGL", "GL Version: $version")
+
+            val textureId = IntArray(1)
+            GLES20.glGenTextures(1, textureId, 0)
+            GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId[0])
+            setCameraTextureName(textureId[0])
+            Log.d("OpenGL", "Generated Texture ID: ${textureId[0]}")
+            if (textureId[0] == 0) {
+                Log.e("OpenGL", "Texture ID generation failed!")
+            }
+        }
+        
         arCoreSessionHelper.exceptionCallback =
             { exception ->
                 ARStatus = when (exception) {
@@ -87,7 +113,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             setContent {
                 Surface {
                     if (isARAvailable) {
-                        Toast.makeText(this,"AR is available!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show()
 
                         val engine = rememberEngine()
                         val view = rememberView(engine)
@@ -98,7 +124,22 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         val environmentLoader = rememberEnvironmentLoader(engine)
                         val collisionSystem = rememberCollisionSystem(view)
 
+                        LaunchedEffect(session) {
+                            session?.resume()
+                        }
+
                         ARScene(
+                            // Ensure only one camera is in use
+                            sessionCameraConfig = { arSession: Session ->
+                                arSession.getSupportedCameraConfigs(CameraConfigFilter(arSession))
+                                    .firstOrNull() ?: throw CameraNotAvailableException()
+                            },
+
+                            sessionConfiguration = { arSession : Session, config : Config ->
+                                config.depthMode = Config.DepthMode.DISABLED // Disable depth for front camera
+                                config.lightEstimationMode = Config.LightEstimationMode.DISABLED
+                            },
+
                             modifier = Modifier
                                 .fillMaxSize(),
                             engine = engine,
@@ -110,9 +151,20 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             environmentLoader = environmentLoader,
                             collisionSystem = collisionSystem,
                             isOpaque = true,
+
                             mainLightNode = rememberMainLightNode(engine) {
-                                intensity = 100_000.0f
+                                LightNode(
+                                    engine = engine,
+                                    type = LightManager.Type.SPOT,
+                                    apply = {
+                                        color(SceneView.DEFAULT_MAIN_LIGHT_COLOR)
+                                        falloff(1000f)
+                                        intensity(48_000_0.0f)
+                                        direction(0f, 0f, -3f)
+                                        position(0f, 0f, -3f)
+                                    })
                             },
+
 
                             cameraNode = rememberARCameraNode(engine),
 
@@ -128,6 +180,11 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                     )
                                 )
                             },
+                            environment = environmentLoader.createEnvironment(
+                                indirectLight = IndirectLight.Builder()
+                                    .intensity(100000f)
+                                    .build(engine)
+                            ),
                         )
                     }
                     else {
@@ -159,16 +216,22 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        try {
-            session?.pause()  // Pause the AR session
-        } catch (e: Exception) {
-            Log.e("AR", "Error stopping session: ${e.message}")
-        }
+        session?.pause()
+        session?.close()
+        session = null
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        releaseCamera()
         session?.close()
+        session = null
+    }
+
+    fun releaseCamera() {
+        session?.pause()
+        session?.close()
+        session = null
     }
 
     private fun requestCameraPermission() {
