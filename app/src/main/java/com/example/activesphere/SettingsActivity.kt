@@ -123,9 +123,10 @@ class SettingsActivity : ComponentActivity() {
                                 )
                             }
 
-                            AboutTheAppText(
+                            ExpandableText(
                                 fontSize = 12.sp,
-                                text = getString(R.string.about_the_app),
+                                headerText = "About the app",
+                                bodyText = getString(R.string.about_the_app),
                                 modifier = Modifier.padding(padding)
                             )
                         }
@@ -140,12 +141,13 @@ class SettingsActivity : ComponentActivity() {
     }
 
     @Composable
-    fun AboutTheAppText(
+    fun ExpandableText(
         modifier: Modifier = Modifier,
         textModifier: Modifier = Modifier,
         style: TextStyle = LocalTextStyle.current,
         fontStyle: FontStyle? = null,
-        text: String,
+        headerText: String,
+        bodyText: String,
         collapsedMaxLine: Int = DEFAULT_MINIMUM_TEXT_LINE,
         showMoreText: String = "... Show More",
         showMoreStyle: SpanStyle = SpanStyle(fontWeight = FontWeight.W500),
@@ -176,7 +178,7 @@ class SettingsActivity : ComponentActivity() {
             )
             {
                 Text(
-                    text = "About the app",
+                    text = headerText,
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .offset(x= 30.dp, y = (-10).dp)
@@ -203,11 +205,11 @@ class SettingsActivity : ComponentActivity() {
                     if (clickable) {
                         if (isExpanded) {
                             // Display the full text and "Show Less" button when expanded.
-                            append(text)
+                            append(bodyText)
                             withStyle(style = showLessStyle) { append(showLessText) }
                         } else {
                             // Display truncated text and "Show More" button when collapsed.
-                            val adjustText = text.substring(startIndex = 0, endIndex = lastCharIndex)
+                            val adjustText = bodyText.substring(startIndex = 0, endIndex = lastCharIndex)
                                 .dropLast(showMoreText.length)
                                 .dropLastWhile { Character.isWhitespace(it) || it == '.' }
                             append(adjustText)
@@ -215,7 +217,7 @@ class SettingsActivity : ComponentActivity() {
                         }
                     } else {
                         // Display the full text when not clickable.
-                        append(text)
+                        append(bodyText)
                     }
                 },
                 // Set max lines based on the expanded state.
