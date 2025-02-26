@@ -129,6 +129,19 @@
     \n \n
     Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
     </string>
+    <string name = "about_the_app">
+        This app was developed for the final-year project for my computer science degree. The app is part of the study to assess if augmented reality (AR) and gamification could improve user sentiment of physical activity.
+        \n \n
+        The AR games balloon popping, enemy dodging and dragon fighting use AR to overlay game elements over the user\'s real-world. These games aim to create a fun and immersive fitness experience.
+        \n \n
+        The exercise data consisting of steps, distance, floors climbed and exercise data is read from Health Connect. This data is converted into points and achievements for the gamification aspect of the app.
+        \n \n
+        Only anonymised achievement data is stored on the device. The Health Connect data is read and then deleted.
+        \n \n
+        The app and associated data can be deleted by navigating to settings -> Apps -> ActiveSphere -> Uninstall
+        \n \n
+        Health Connect data and permissions can be managed through the Health Connect app.
+    </string>
 
 
 </resources>
