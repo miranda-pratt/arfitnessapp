@@ -142,6 +142,19 @@
         \n \n
         Health Connect data and permissions can be managed through the Health Connect app.
     </string>
+    <string name = "acknowledgements">
+        This app would not be possible without icons from Flaticons. Thank you very much to the designers who developed these amazing icons. Here are the icons used in this app:
+        \n \n
+        Home icon made by Freepik from www.flaticon.com \n
+        AR Games icon made by riajulislam from www.flaticon.com \n
+        Exercise Data / Running icon made by trazobanana from www.flaticon.com \n
+        Trophy icon made by Freepik from www.flaticon.com \n
+        Settings icon made by pixel-perfect from www.flaticon.com \n
+        Balloon icon made by Stockio from www.flaticon.com \n
+        Ghost icon made by Freepik from www.flaticon.com \n
+        Dragon icon made by egorpolyakov from www.flaticon.com \n
+        Dropdown icon made by th studio  from www.flaticon.com \n
 
+    </string>
 
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -103,7 +105,7 @@ class SettingsActivity : ComponentActivity() {
                                     startActivity(intent)
                                 }) {
                                 Text(
-                                    text = "View privacy policy",
+                                    text = "View privacy notice",
                                     color = Color.Black
                                 )
                             }
@@ -124,9 +126,16 @@ class SettingsActivity : ComponentActivity() {
                             }
 
                             ExpandableText(
-                                fontSize = 12.sp,
+                                fontSize = 14.sp,
                                 headerText = "About the app",
                                 bodyText = getString(R.string.about_the_app),
+                                modifier = Modifier.padding(padding)
+                            )
+
+                            ExpandableText(
+                                fontSize = 14.sp,
+                                headerText = "Acknowledgements",
+                                bodyText = getString(R.string.acknowledgements),
                                 modifier = Modifier.padding(padding)
                             )
                         }
@@ -161,6 +170,7 @@ class SettingsActivity : ComponentActivity() {
         var isExpanded by remember { mutableStateOf(false) }
         var clickable by remember { mutableStateOf(false) }
         var lastCharIndex by remember { mutableStateOf(0) }
+        var angle by remember { mutableStateOf(0f) }
 
         // Box composable containing the Text composable.
         Box(modifier = Modifier
@@ -169,12 +179,14 @@ class SettingsActivity : ComponentActivity() {
             .offset(y = (-20).dp)
             .clickable(clickable) {
                 isExpanded = !isExpanded
+                angle = (angle + 180) % 360f
             }
             .then(modifier)
         ) {
             Row(
+                horizontalArrangement = Arrangement.End,
                 modifier = Modifier
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 20.dp, vertical = 2.dp)
             )
             {
                 Text(
@@ -183,14 +195,17 @@ class SettingsActivity : ComponentActivity() {
                         .padding(horizontal = 20.dp)
                         .offset(x= 30.dp, y = (-10).dp)
                 )
+                Spacer(modifier = Modifier.weight(1f))
 
                 Image(
                     painter = painterResource(id = R.drawable.down_arrow),
                     contentDescription = "Down arrow",
                     modifier = Modifier
+                        .padding(horizontal = 20.dp)
                         .height(30.dp)
                         .width(30.dp)
-                        .offset(x = 100.dp, y = (-10).dp)
+                        .offset(x= 20.dp, y = (-10).dp)
+                        .rotate(angle)
                 )
             }
 
@@ -199,7 +214,7 @@ class SettingsActivity : ComponentActivity() {
                 modifier = textModifier
                     .fillMaxWidth()
                     .animateContentSize()
-                    .offset(y = 30.dp)
+                    .offset(y = 5.dp)
                     .padding(horizontal = 5.dp),
                 text = buildAnnotatedString {
                     if (clickable) {
