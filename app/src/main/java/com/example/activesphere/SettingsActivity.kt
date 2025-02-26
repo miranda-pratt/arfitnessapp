@@ -6,14 +6,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,10 +30,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -39,7 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.example.activesphere.ExerciseDataActivity.Companion.healthConnectSettings
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
-const val DEFAULT_MINIMUM_TEXT_LINE = 3
+const val DEFAULT_MINIMUM_TEXT_LINE = 4
 
 class SettingsActivity : ComponentActivity() {
 
@@ -53,6 +64,7 @@ class SettingsActivity : ComponentActivity() {
                         Column (
                             modifier = Modifier
                                 .padding(horizontal = 10.dp, vertical = 20.dp)
+                                .verticalScroll(rememberScrollState())
                         ) {
                             Text(
                                 text = "Settings",
@@ -61,8 +73,10 @@ class SettingsActivity : ComponentActivity() {
                                 fontSize = 45.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .padding(vertical = 30.dp, horizontal = 40.dp)
+                                    .padding(vertical = 30.dp)
+                                    .align(Alignment.CenterHorizontally)
                             )
+
 
                             val context = LocalContext.current
 
@@ -148,16 +162,43 @@ class SettingsActivity : ComponentActivity() {
 
         // Box composable containing the Text composable.
         Box(modifier = Modifier
+            .padding(horizontal = 20.dp, vertical =  20.dp)
+            .border(color = colorResource(R.color.Orange), width = 3.dp)
+            .offset(y = (-20).dp)
             .clickable(clickable) {
                 isExpanded = !isExpanded
             }
             .then(modifier)
         ) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+            )
+            {
+                Text(
+                    text = "About the app",
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .offset(x= 30.dp, y = (-10).dp)
+                )
+
+                Image(
+                    painter = painterResource(id = R.drawable.down_arrow),
+                    contentDescription = "Down arrow",
+                    modifier = Modifier
+                        .height(30.dp)
+                        .width(30.dp)
+                        .offset(x = 100.dp, y = (-10).dp)
+                )
+            }
+
             // Text composable with buildAnnotatedString to handle "Show More" and "Show Less" buttons.
             Text(
                 modifier = textModifier
                     .fillMaxWidth()
-                    .animateContentSize(),
+                    .animateContentSize()
+                    .offset(y = 30.dp)
+                    .padding(horizontal = 5.dp),
                 text = buildAnnotatedString {
                     if (clickable) {
                         if (isExpanded) {
