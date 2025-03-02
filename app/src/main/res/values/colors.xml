@@ -8,4 +8,5 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="Orange">#FFF57C00</color>
+    <color name="Grey">#A3A3A2</color>
 </resources>
