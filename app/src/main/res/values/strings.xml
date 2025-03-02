@@ -154,7 +154,62 @@
         Ghost icon made by Freepik from www.flaticon.com \n
         Dragon icon made by egorpolyakov from www.flaticon.com \n
         Dropdown icon made by th studio  from www.flaticon.com \n
+    </string>
+    <string name = "achievement1Name">
+        Launcher
+    </string>
+    <string name = "achievement2Name">
+        Explorer
+    </string>
+    <string name = "achievement3Name">
+        Trekker
+    </string>
+    <string name = "achievement4Name">
+        Adventurer
+    </string>
+    <string name = "achievement5Name">
+        Voyager
+    </string>
+    <string name = "achievement6Name">
+        Runner
+    </string>
 
+    <string name = "achievement1AltText">
+        Rocket icon
+    </string>
+    <string name = "achievement2AltText">
+        Compass icon
+    </string>
+    <string name = "achievement3AltText">
+        Hiker icon
+    </string>
+    <string name = "achievement4AltText">
+        Binoculars icon
+    </string>
+    <string name = "achievement5AltText">
+        Cyclist icon
+    </string>
+    <string name = "achievement6AltText">
+        Runner icon
+    </string>
+
+    <string name = "achievement1Description">
+        Start using the app
+    </string>
+    <string name = "achievement2Description">
+        5000 steps in one day
+    </string>
+    <string name = "achievement3Description">
+        Walk 2km in one day
+    </string>
+    <string name = "achievement4Description">
+        Play 1 AR game
+    </string>
+    <string name = "achievement5Description">
+        First cycling workout
+    </string>
+    <string name = "achievement6Description">
+        "???"
     </string>
 
 </resources>

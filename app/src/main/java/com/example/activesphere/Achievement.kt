@@ -1,13 +1,26 @@
 package com.example.activesphere
 
-class Achievement (imageId: Int, title: String, description: String, achieved: Boolean) {
-    private val imageId: Int = 0
-    private val title: String = ""
-    private val description: String = ""
-    private val isAchieved: Boolean = false
+class Achievement (imageId: Int, altText: String, title: String, description: String, achieved: Boolean) {
+    private var imageId: Int = 0
+    private var imageAltText: String = ""
+    private var title: String = ""
+    private var description: String = ""
+    private var isAchieved: Boolean = false
+
+    init {
+        this.imageId = imageId
+        this.imageAltText = altText
+        this.title = title
+        this.description = description
+        this.isAchieved = achieved
+    }
 
     fun getImageId() : Int {
         return this.imageId
+    }
+
+    fun getImageAltText() : String {
+        return this.imageAltText
     }
 
     fun getTitle() : String {

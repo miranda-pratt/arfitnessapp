@@ -11,18 +11,29 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role.Companion.Image
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat.getString
 import com.example.activesphere.ui.theme.ActiveSphereTheme
+
+private var achievement1: Achievement? = null
+private var achievement2: Achievement? = null
+private var achievement3: Achievement? = null
+private var achievement4: Achievement? = null
+private var achievement5: Achievement? = null
+private var achievement6: Achievement? = null
 
 class AchievementActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +46,9 @@ class AchievementActivity : ComponentActivity() {
                         Column (
                             modifier = Modifier
                                 .padding(padding)
+                                .verticalScroll(rememberScrollState())
                         ) {
+                            initialiseAchievements()
                             AchievementScreen()
                         }
                     },
@@ -47,6 +60,54 @@ class AchievementActivity : ComponentActivity() {
             }
         }
     }
+}
+
+@Composable
+fun initialiseAchievements()
+{
+    val context = LocalContext.current
+
+    achievement1 = Achievement(
+        R.drawable.orange_rocket,
+        getString(context, R.string.achievement1AltText),
+        getString(context, R.string.achievement1Name),
+        getString(context, R.string.achievement1Description),
+        false)
+
+    achievement2 = Achievement(
+        R.drawable.orange_compass,
+        getString(context, R.string.achievement2AltText),
+        getString(context, R.string.achievement2Name),
+        getString(context, R.string.achievement2Description),
+        false)
+
+    achievement3 = Achievement(
+        R.drawable.orange_hiker,
+        getString(context, R.string.achievement3AltText),
+        getString(context, R.string.achievement3Name),
+        getString(context, R.string.achievement3Description),
+        false)
+
+    achievement4 = Achievement(
+        R.drawable.orange_binoculars,
+        getString(context, R.string.achievement4AltText),
+        getString(context, R.string.achievement4Name),
+        getString(context, R.string.achievement4Description),
+        false)
+
+    achievement5 = Achievement(
+        R.drawable.orange_cyclist,
+        getString(context, R.string.achievement5AltText),
+        getString(context, R.string.achievement5Name),
+        getString(context, R.string.achievement5Description),
+        false)
+
+    achievement6 = Achievement(
+        R.drawable.orange_runner,
+        getString(context, R.string.achievement6AltText),
+        getString(context, R.string.achievement6Name),
+        getString(context, R.string.achievement6Description),
+        false)
 }
 
 @Composable
@@ -65,9 +126,21 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         modifier = Modifier
             .padding(50.dp)
     ) {
-        AchievementImage(modifier = modifier, R.drawable.orange_rocket)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            achievement1?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
+            achievement1?.let { Text (text = it.getTitle()) }
+            achievement1?.let { Text (text = it.getDescription()) }
+        }
         Spacer(modifier = Modifier.weight(1f))
-        AchievementImage(modifier = modifier, R.drawable.orange_compass)
+        Column (
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            achievement2?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
+            achievement2?.let { Text (text = it.getTitle()) }
+            achievement2?.let { Text (text = it.getDescription()) }
+        }
     }
 
 
@@ -75,26 +148,50 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         modifier = Modifier
             .padding(50.dp)
     ) {
-        AchievementImage(modifier = modifier, R.drawable.orange_hiker)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            achievement3?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
+            achievement3?.let { Text (text = it.getTitle()) }
+            achievement3?.let { Text (text = it.getDescription()) }
+        }
         Spacer(modifier = Modifier.weight(1f))
-        AchievementImage(modifier = modifier, R.drawable.orange_binoculars)
+        Column (
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            achievement4?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
+            achievement4?.let { Text (text = it.getTitle()) }
+            achievement4?.let { Text (text = it.getDescription()) }
+        }
     }
 
     Row (
         modifier = Modifier
             .padding(50.dp)
     ) {
-        AchievementImage(modifier = modifier, R.drawable.orange_cyclist)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            achievement5?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
+            achievement5?.let { Text (text = it.getTitle()) }
+            achievement5?.let { Text (text = it.getDescription()) }
+        }
         Spacer(modifier = Modifier.weight(1f))
-        AchievementImage(modifier = modifier, R.drawable.orange_runner)
+        Column (
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            achievement6?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
+            achievement6?.let { Text (text = it.getTitle()) }
+            achievement6?.let { Text (text = it.getDescription()) }
+        }
     }
 }
 
 @Composable
-fun AchievementImage(modifier: Modifier, image : Int) {
+fun AchievementImage(modifier: Modifier, image : Int, altText: String) {
     Image (
-        painter = painterResource(image),
-        contentDescription = "Orange Trophy",
+        painter = painterResource(id = image),
+        contentDescription = altText,
         modifier = modifier
             .height(100.dp)
             .width(100.dp)
