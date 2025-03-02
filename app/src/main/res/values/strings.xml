@@ -129,6 +129,32 @@
     \n \n
     Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
     </string>
+    <string name = "about_the_app">
+        This app was developed for the final-year project for my computer science degree. The app is part of the study to assess if augmented reality (AR) and gamification could improve user sentiment of physical activity.
+        \n \n
+        The AR games balloon popping, enemy dodging and dragon fighting use AR to overlay game elements over the user\'s real-world. These games aim to create a fun and immersive fitness experience.
+        \n \n
+        The exercise data consisting of steps, distance, floors climbed and exercise data is read from Health Connect. This data is converted into points and achievements for the gamification aspect of the app.
+        \n \n
+        Only anonymised achievement data is stored on the device. The Health Connect data is read and then deleted.
+        \n \n
+        The app and associated data can be deleted by navigating to settings -> Apps -> ActiveSphere -> Uninstall
+        \n \n
+        Health Connect data and permissions can be managed through the Health Connect app.
+    </string>
+    <string name = "acknowledgements">
+        This app would not be possible without icons from Flaticons. Thank you very much to the designers who developed these amazing icons. Here are the icons used in this app:
+        \n \n
+        Home icon made by Freepik from www.flaticon.com \n
+        AR Games icon made by riajulislam from www.flaticon.com \n
+        Exercise Data / Running icon made by trazobanana from www.flaticon.com \n
+        Trophy icon made by Freepik from www.flaticon.com \n
+        Settings icon made by pixel-perfect from www.flaticon.com \n
+        Balloon icon made by Stockio from www.flaticon.com \n
+        Ghost icon made by Freepik from www.flaticon.com \n
+        Dragon icon made by egorpolyakov from www.flaticon.com \n
+        Dropdown icon made by th studio  from www.flaticon.com \n
 
+    </string>
 
 </resources>

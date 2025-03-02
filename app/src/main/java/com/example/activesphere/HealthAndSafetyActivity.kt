@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 class HealthAndSafetyActivity : ComponentActivity() {
@@ -66,12 +67,18 @@ fun HealthAndSafetyScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun HealthAndSafetyButton(modifier: Modifier) {
+fun HealthAndSafetyButton(modifier: Modifier, viewModel: TargetViewModel = hiltViewModel()) {
     val context = LocalContext.current
     Button(
         onClick = {
-            val intent = Intent(context, HomeActivity::class.java)
+            val displaySettingsPage = viewModel.displaySettingsPage
+            val intent: Intent = if (displaySettingsPage){
+                Intent(context, SettingsActivity::class.java)
+            } else {
+                Intent(context, HomeActivity::class.java)
+            }
             context.startActivity(intent)
+
         },
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         modifier = Modifier

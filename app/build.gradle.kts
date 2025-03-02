@@ -49,6 +49,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.hilt:hilt-navigation-compose:1.0.0")
     implementation("io.github.sceneview:arsceneview:2.2.1")
     implementation("com.google.ar:core:1.47.0")
     implementation("androidx.health.connect:connect-client:1.0.0-alpha11")

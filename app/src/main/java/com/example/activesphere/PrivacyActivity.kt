@@ -1,6 +1,8 @@
 package com.example.activesphere
 
 import android.content.Intent
+import android.content.Intent.getIntent
+import android.content.Intent.parseUri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,7 +34,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
 import com.example.activesphere.ui.theme.ActiveSphereTheme
+import com.google.android.material.internal.ContextUtils.getActivity
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class TargetViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
+    val displaySettingsPage = savedStateHandle.get<Boolean>("displaySettingsPage") ?: false
+}
 
 class PrivacyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,11 +93,18 @@ fun PrivacyScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun PrivacyButton(modifier: Modifier) {
+fun PrivacyButton(modifier: Modifier, viewModel: TargetViewModel = hiltViewModel()) {
     val context = LocalContext.current
+    val displaySettingsPage = viewModel.displaySettingsPage
+
     Button(
         onClick = {
-            val intent = Intent(context, HealthAndSafetyActivity::class.java)
+            val intent: Intent = if (displaySettingsPage) {
+                Intent(context, SettingsActivity::class.java)
+
+            } else {
+                Intent(context, HealthAndSafetyActivity::class.java)
+            }
             context.startActivity(intent)
         },
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
