@@ -174,9 +174,9 @@ class SettingsActivity : ComponentActivity() {
 
         // Box composable containing the Text composable.
         Box(modifier = Modifier
-            .padding(horizontal = 20.dp, vertical =  20.dp)
+            .padding(horizontal = 20.dp, vertical =  10.dp)
             .border(color = colorResource(R.color.Orange), width = 3.dp)
-            .offset(y = (-20).dp)
+            .offset(y = (-5).dp)
             .clickable(clickable) {
                 isExpanded = !isExpanded
                 angle = (angle + 180) % 360f
@@ -193,7 +193,7 @@ class SettingsActivity : ComponentActivity() {
                     text = headerText,
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
-                        .offset(x= 30.dp, y = (-10).dp)
+                        .offset(x= 30.dp, y = (-20).dp)
                 )
                 Spacer(modifier = Modifier.weight(1f))
 
@@ -204,7 +204,7 @@ class SettingsActivity : ComponentActivity() {
                         .padding(horizontal = 20.dp)
                         .height(30.dp)
                         .width(30.dp)
-                        .offset(x= 20.dp, y = (-10).dp)
+                        .offset(x= 20.dp, y= (-20).dp)
                         .rotate(angle)
                 )
             }
@@ -214,7 +214,7 @@ class SettingsActivity : ComponentActivity() {
                 modifier = textModifier
                     .fillMaxWidth()
                     .animateContentSize()
-                    .offset(y = 5.dp)
+                    .offset(y = 8.dp)
                     .padding(horizontal = 5.dp),
                 text = buildAnnotatedString {
                     if (clickable) {
