@@ -5,10 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -119,15 +121,16 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         fontSize = 45.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
-            .padding(vertical = 30.dp, horizontal = 40.dp)
+            .padding(vertical = 20.dp, horizontal = 40.dp)
     )
 
     Row (
         modifier = Modifier
-            .padding(50.dp)
+            .padding(horizontal = 20.dp, vertical = 20.dp)
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             achievement1?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
             achievement1?.let { Text (text = it.getTitle()) }
@@ -135,7 +138,8 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         }
         Spacer(modifier = Modifier.weight(1f))
         Column (
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             achievement2?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
             achievement2?.let { Text (text = it.getTitle()) }
@@ -146,10 +150,11 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
 
     Row (
         modifier = Modifier
-            .padding(50.dp)
+            .padding(horizontal = 20.dp, vertical = 20.dp)
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             achievement3?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
             achievement3?.let { Text (text = it.getTitle()) }
@@ -157,20 +162,22 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         }
         Spacer(modifier = Modifier.weight(1f))
         Column (
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            achievement4?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
-            achievement4?.let { Text (text = it.getTitle()) }
-            achievement4?.let { Text (text = it.getDescription()) }
+            achievement4?.let { AchievementImage(modifier = modifier.offset(x= -(20).dp), it.getImageId(), it.getImageAltText()) }
+            achievement4?.let { Text (text = it.getTitle(), modifier = modifier.offset(x = (-20).dp)) }
+            achievement4?.let { Text (text = it.getDescription(), modifier = modifier.offset(x = (-20).dp)) }
         }
     }
 
     Row (
         modifier = Modifier
-            .padding(50.dp)
+            .padding(horizontal = 20.dp, vertical = 20.dp)
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             achievement5?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
             achievement5?.let { Text (text = it.getTitle()) }
@@ -178,11 +185,12 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         }
         Spacer(modifier = Modifier.weight(1f))
         Column (
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            achievement6?.let { AchievementImage(modifier = modifier, it.getImageId(), it.getImageAltText()) }
-            achievement6?.let { Text (text = it.getTitle()) }
-            achievement6?.let { Text (text = it.getDescription()) }
+            achievement6?.let { AchievementImage(modifier = modifier.offset(x= -(35).dp), it.getImageId(), it.getImageAltText()) }
+            achievement6?.let { Text (text = it.getTitle(), modifier = modifier.offset(x = (-35).dp)) }
+            achievement6?.let { Text (text = it.getDescription(), modifier = modifier.offset(x = (-35).dp)) }
         }
     }
 }
