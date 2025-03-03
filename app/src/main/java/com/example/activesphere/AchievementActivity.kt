@@ -70,46 +70,70 @@ fun initialiseAchievements()
     val context = LocalContext.current
 
     achievement1 = Achievement(
-        R.drawable.orange_rocket,
+        R.drawable.grey_rocket,
         getString(context, R.string.achievement1AltText),
         getString(context, R.string.achievement1Name),
         getString(context, R.string.achievement1Description),
-        false)
+        true)
 
     achievement2 = Achievement(
-        R.drawable.orange_compass,
+        R.drawable.grey_compass,
         getString(context, R.string.achievement2AltText),
         getString(context, R.string.achievement2Name),
         getString(context, R.string.achievement2Description),
         false)
 
     achievement3 = Achievement(
-        R.drawable.orange_hiker,
+        R.drawable.grey_hiker,
         getString(context, R.string.achievement3AltText),
         getString(context, R.string.achievement3Name),
         getString(context, R.string.achievement3Description),
-        false)
+        true)
 
     achievement4 = Achievement(
-        R.drawable.orange_binoculars,
+        R.drawable.grey_binoculars,
         getString(context, R.string.achievement4AltText),
         getString(context, R.string.achievement4Name),
         getString(context, R.string.achievement4Description),
         false)
 
     achievement5 = Achievement(
-        R.drawable.orange_cyclist,
+        R.drawable.grey_cyclist,
         getString(context, R.string.achievement5AltText),
         getString(context, R.string.achievement5Name),
         getString(context, R.string.achievement5Description),
         false)
 
     achievement6 = Achievement(
-        R.drawable.orange_runner,
+        R.drawable.grey_runner,
         getString(context, R.string.achievement6AltText),
         getString(context, R.string.achievement6Name),
         getString(context, R.string.achievement6Description),
         false)
+
+    if (achievement1?.getAchieved() == true) {
+        achievement1?.setImageID(R.drawable.orange_rocket)
+    }
+
+    if (achievement2?.getAchieved() == true) {
+        achievement2?.setImageID(R.drawable.orange_compass)
+    }
+
+    if (achievement3?.getAchieved() == true) {
+        achievement3?.setImageID(R.drawable.orange_hiker)
+    }
+
+    if (achievement4?.getAchieved() == true) {
+        achievement4?.setImageID(R.drawable.orange_binoculars)
+    }
+
+    if (achievement5?.getAchieved() == true) {
+        achievement5?.setImageID(R.drawable.orange_cyclist)
+    }
+
+    if (achievement6?.getAchieved() == true) {
+        achievement6?.setImageID(R.drawable.orange_runner)
+    }
 }
 
 @Composable

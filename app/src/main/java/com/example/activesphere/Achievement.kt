@@ -34,4 +34,8 @@ class Achievement (imageId: Int, altText: String, title: String, description: St
     fun getAchieved() : Boolean {
         return this.isAchieved
     }
+
+    fun setImageID(imageId: Int) {
+        this.imageId = imageId
+    }
 }
