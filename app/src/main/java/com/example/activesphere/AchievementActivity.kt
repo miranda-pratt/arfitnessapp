@@ -52,6 +52,9 @@ class AchievementActivity : ComponentActivity() {
                         ) {
                             initialiseAchievements()
                             AchievementScreen()
+
+                            val firebase = Firebase()
+                            firebase.SetUp()
                         }
                     },
                     bottomBar = {
