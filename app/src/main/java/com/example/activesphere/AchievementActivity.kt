@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +46,7 @@ private var achievement4: Achievement? = null
 private var achievement5: Achievement? = null
 private var achievement6: Achievement? = null
 
-private var achievementsByUnlockStatus = HashMap<Int, Boolean>()
+private var achievementsByUnlockStatus : Map<Int, Boolean> = emptyMap()
 
 class AchievementActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,17 +61,26 @@ class AchievementActivity : ComponentActivity() {
                                 .padding(padding)
                                 .verticalScroll(rememberScrollState())
                         ) {
-                            initialiseAchievements()
-                            AchievementScreen()
 
                             val firebase = Firebase()
+                            var loading by remember { mutableStateOf(true)}
                             LaunchedEffect (Unit) {
-                                achievementsByUnlockStatus = firebase.readAchievements()
-                                achievementsByUnlockStatus.toSortedMap()
+                                val achievementsMap = firebase.readAchievements()
+                                achievementsMap.toSortedMap()
+
+                                achievementsByUnlockStatus = achievementsMap
 
                                 for (key in achievementsByUnlockStatus.keys){
                                     println("Achievement" + key + " : " + achievementsByUnlockStatus[key])
                                 }
+                                loading = false
+                            }
+
+                            if (!loading)
+                            {
+                                InitialiseAchievements()
+
+                                AchievementScreen()
                             }
                         }
                     },
@@ -85,51 +95,69 @@ class AchievementActivity : ComponentActivity() {
 }
 
 @Composable
-fun initialiseAchievements()
+fun InitialiseAchievements()
 {
     val context = LocalContext.current
 
-    achievement1 = Achievement(
+    achievement1 = achievementsByUnlockStatus[1]?.let {
+        Achievement(
         R.drawable.grey_rocket,
         getString(context, R.string.achievement1AltText),
         getString(context, R.string.achievement1Name),
         getString(context, R.string.achievement1Description),
-        true)
+            it
+        )
+    }
 
-    achievement2 = Achievement(
+    achievement2 = achievementsByUnlockStatus[2]?.let {
+        Achievement(
         R.drawable.grey_compass,
         getString(context, R.string.achievement2AltText),
         getString(context, R.string.achievement2Name),
         getString(context, R.string.achievement2Description),
-        false)
+            it
+        )
+    }
 
-    achievement3 = Achievement(
+    achievement3 = achievementsByUnlockStatus[3]?.let {
+        Achievement(
         R.drawable.grey_hiker,
         getString(context, R.string.achievement3AltText),
         getString(context, R.string.achievement3Name),
         getString(context, R.string.achievement3Description),
-        true)
+            it
+        )
+    }
 
-    achievement4 = Achievement(
+    achievement4 = achievementsByUnlockStatus[4]?.let {
+        Achievement(
         R.drawable.grey_binoculars,
         getString(context, R.string.achievement4AltText),
         getString(context, R.string.achievement4Name),
         getString(context, R.string.achievement4Description),
-        false)
+            it
+        )
+    }
 
-    achievement5 = Achievement(
+    achievement5 = achievementsByUnlockStatus[5]?.let {
+        Achievement(
         R.drawable.grey_cyclist,
         getString(context, R.string.achievement5AltText),
         getString(context, R.string.achievement5Name),
         getString(context, R.string.achievement5Description),
-        false)
+            it
+        )
+    }
 
-    achievement6 = Achievement(
+    achievement6 = achievementsByUnlockStatus[6]?.let {
+        Achievement(
         R.drawable.grey_runner,
         getString(context, R.string.achievement6AltText),
         getString(context, R.string.achievement6Name),
         getString(context, R.string.achievement6Description),
-        false)
+            it
+        )
+    }
 
     if (achievement1?.getAchieved() == true) {
         achievement1?.setImageID(R.drawable.orange_rocket)
