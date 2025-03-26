@@ -3,6 +3,7 @@ package com.example.activesphere
 import android.util.Log
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.database.ktx.database
 import com.google.firebase.ktx.Firebase
@@ -51,6 +52,22 @@ class Firebase {
         }
 
         return achievementsAndUnlockStatus
+    }
+
+    fun unlockAchievement(achievementId: String) {
+        val database = Firebase.database
+        val achievementRef = database.getReference("achievements/$achievementId/unlocked")
+
+        // Update the 'unlocked' value to true
+        achievementRef.setValue(true)
+            .addOnSuccessListener {
+                // Handle success
+                println("Achievement unlocked successfully!")
+            }
+            .addOnFailureListener { e ->
+                // Handle error
+                println("Error unlocking achievement: ${e.message}")
+            }
     }
 }
 

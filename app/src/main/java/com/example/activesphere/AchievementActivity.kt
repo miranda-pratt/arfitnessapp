@@ -70,6 +70,7 @@ class AchievementActivity : ComponentActivity() {
 
                                 achievementsByUnlockStatus = achievementsMap
 
+
                                 for (key in achievementsByUnlockStatus.keys){
                                     println("Achievement" + key + " : " + achievementsByUnlockStatus[key])
                                 }
@@ -101,7 +102,7 @@ fun InitialiseAchievements()
 
     achievement1 = achievementsByUnlockStatus[1]?.let {
         Achievement(
-        R.drawable.grey_rocket,
+        R.drawable.orange_rocket,
         getString(context, R.string.achievement1AltText),
         getString(context, R.string.achievement1Name),
         getString(context, R.string.achievement1Description),
@@ -157,10 +158,6 @@ fun InitialiseAchievements()
         getString(context, R.string.achievement6Description),
             it
         )
-    }
-
-    if (achievement1?.getAchieved() == true) {
-        achievement1?.setImageID(R.drawable.orange_rocket)
     }
 
     if (achievement2?.getAchieved() == true) {
