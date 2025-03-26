@@ -233,7 +233,11 @@ class ExerciseDataActivity : ComponentActivity() {
         if (data == null) {
             Text (text = "No data available")
         } else {
-            Text (text = data.toString() + " steps" )
+            Text(text = data.toString() + " steps")
+            if (data!!.toInt() >= 5000) {
+                val firebase = Firebase()
+                firebase.unlockAchievement("achievement2")
+            }
         }
     }
 
@@ -263,6 +267,10 @@ class ExerciseDataActivity : ComponentActivity() {
         if (data == null) {
             Text (text = "No data available")
         } else {
+            if (data!!.inKilometers >= 2) {
+                val firebase = Firebase()
+                firebase.unlockAchievement("achievement3")
+            }
             Text (text = String.format("%.2f", data?.inKilometers) + " km")
         }
     }
@@ -325,6 +333,13 @@ class ExerciseDataActivity : ComponentActivity() {
             {
                 val exerciseData = ExerciseData(value.startTime, value.endTime)
                 Text(text = exerciseType.getExerciseType(value.exerciseType) + " - " + exerciseData.getDurationOfExercise().toMinutes() + " minutes")
+                val firebase = Firebase()
+                if (value.exerciseType == 8 || value.exerciseType == 9) {
+                    firebase.unlockAchievement("achievement5")
+                }
+                if (value.exerciseType == 56 || value.exerciseType == 57) {
+                    firebase.unlockAchievement("achievement6")
+                }
             }
         }
     }
@@ -333,8 +348,8 @@ class ExerciseDataActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 // Testing line commented out to test with data for a whole week
-                healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
-                //healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+                //healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
+                healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
             }
             callback(result)
         }

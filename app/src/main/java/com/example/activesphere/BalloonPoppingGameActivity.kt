@@ -115,6 +115,9 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     if (isARAvailable) {
                         Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show()
 
+                        val firebase = Firebase()
+                        firebase.unlockAchievement("achievement4")
+
                         val engine = rememberEngine()
                         val view = rememberView(engine)
                         val renderer = rememberRenderer(engine)

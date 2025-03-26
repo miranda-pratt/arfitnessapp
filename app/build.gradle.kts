@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -49,9 +50,13 @@ android {
 }
 
 dependencies {
+    // Add Firebase
+    implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
+    implementation("com.google.firebase:firebase-database-ktx")
     implementation("androidx.hilt:hilt-navigation-compose:1.0.0")
     implementation("io.github.sceneview:arsceneview:2.2.1")
     implementation("com.google.ar:core:1.47.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4") // Or latest version
     implementation("androidx.health.connect:connect-client:1.0.0-alpha11")
     implementation("androidx.appcompat:appcompat:1.7.0-beta01")
     implementation("androidx.compose.ui:ui:1.6.0")
@@ -80,4 +85,12 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     implementation(kotlin("script-runtime"))
+
+    // Force the resolution of a specific version if conflicts exist
+    configurations.all {
+        resolutionStrategy {
+            force("androidx.compose.ui:ui:1.7.2")
+            force("androidx.compose.foundation:foundation:1.7.2")
+        }
+    }
 }
