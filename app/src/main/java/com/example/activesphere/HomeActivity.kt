@@ -19,6 +19,7 @@ import androidx.compose.material.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat.getString
 import androidx.navigation.NavController
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
@@ -59,19 +61,24 @@ class HomeActivity : ComponentActivity() {
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
     Column (
-      Modifier
-          .fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+          .fillMaxSize()
+        .padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     )
     {
         Text(
-            text = "Welcome",
+            text = "Home",
             textAlign = TextAlign.Center,
             color = Color.Red,
             fontSize = 45.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .padding(horizontal = 20.dp, vertical = 20.dp)
+        )
+
+        Text(
+            text = getString(LocalContext.current, R.string.welcomeToTheApp)
         )
     }
 

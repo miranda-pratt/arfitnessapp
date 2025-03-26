@@ -212,4 +212,10 @@
         "???"
     </string>
 
+    <string name = "welcomeToTheApp">
+        Welcome to ActiveSphere!
+        \n \n
+        This app aims to encourage regular physical activity with augmented reality fitness games and unlockable achievements based off exercise data from Health Connect.
+    </string>
+
 </resources>
