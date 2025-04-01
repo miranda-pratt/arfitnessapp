@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -136,22 +138,40 @@ class HomeActivity : ComponentActivity() {
             )
 
             Text(
-                text = getString(LocalContext.current, R.string.welcomeToTheApp)
+                text = getString(LocalContext.current, R.string.welcomeToTheAppTitle),
+                fontSize = 24.sp,
+                textDecoration = TextDecoration.Underline,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(bottom = 20.dp)
+            )
+
+            Text(
+                text = getString(LocalContext.current, R.string.welcomeToTheApp),
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(
+                modifier = Modifier
+                    .height(50.dp)
             )
 
             Text (
-                text = "Steps Data over last 7 days"
+                text = getString(LocalContext.current, R.string.stepsGraphTitle),
+                fontSize = 24.sp,
+                textDecoration = TextDecoration.Underline,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(bottom = 20.dp)
             )
 
             if (healthConnectEnumStatus == HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE || !hasPermissions) {
                 Text (
-                    text = "Unable to display Health Connect data. Please open exercise data screen for more details."
+                    text = getString(LocalContext.current, R.string.unableToDisplayHealthConnectData),
+                    textAlign = TextAlign.Center,
                 )
             }
             else {
-                Text (
-                    text = "Health Connect available!"
-                )
                 var data by remember { mutableStateOf<List<AggregationResultGroupedByPeriod>?>(null) }
                 LaunchedEffect(Unit) {
                     data = healthConnect.aggregateStepsIntoDays(LocalDateTime.now().minusDays(7), LocalDateTime.now())

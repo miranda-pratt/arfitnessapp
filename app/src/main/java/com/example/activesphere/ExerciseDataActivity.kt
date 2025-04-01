@@ -327,7 +327,7 @@ class ExerciseDataActivity : ComponentActivity() {
                 data = result
             }
         }
-        if (data == null) {
+        if (data.isNullOrEmpty()) {
             Text (text = "No data available")
         } else {
             for (value in data!!)

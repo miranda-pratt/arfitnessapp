@@ -190,7 +190,7 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         fontSize = 45.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
-            .padding(vertical = 20.dp, horizontal = 40.dp)
+            .padding(vertical = 20.dp, horizontal = 50.dp)
     )
 
     Row (

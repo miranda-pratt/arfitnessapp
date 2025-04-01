@@ -212,10 +212,19 @@
         "???"
     </string>
 
-    <string name = "welcomeToTheApp">
+    <string name = "welcomeToTheAppTitle">
         Welcome to ActiveSphere!
-        \n \n
+    </string>
+    <string name = "welcomeToTheApp">
         This app aims to encourage regular physical activity with augmented reality fitness games and unlockable achievements based off exercise data from Health Connect.
+    </string>
+
+    <string name = "stepsGraphTitle">
+        Steps data over last 7 days
+    </string>
+
+    <string name = "unableToDisplayHealthConnectData">
+        Unable to display Health Connect data. Please open the exercise data screen for more details.
     </string>
 
 </resources>
