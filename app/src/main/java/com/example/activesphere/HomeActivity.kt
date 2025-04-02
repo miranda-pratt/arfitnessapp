@@ -37,7 +37,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
@@ -213,7 +218,7 @@ class HomeActivity : ComponentActivity() {
         Row(
             modifier = modifier.then(
                 Modifier
-                    .fillMaxWidth()
+                    .padding(horizontal = 5.dp)
                     .height(maxHeight)
                     .drawBehind {
                         // draw X-Axis
@@ -230,6 +235,7 @@ class HomeActivity : ComponentActivity() {
                             end = Offset(0f, size.height),
                             strokeWidth = strokeWidth
                         )
+
                     }
             ),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -248,7 +254,7 @@ class HomeActivity : ComponentActivity() {
             horizontalAlignment = Alignment.Start,
             modifier = Modifier
                 .rotate(90F)
-                .offset(x=(-50).dp)
+                .offset(x = (-50).dp)
                 .padding(horizontal = 8.dp, vertical = 5.dp)
         ) {
             var index = 0;
@@ -256,7 +262,7 @@ class HomeActivity : ComponentActivity() {
                 Text(text = item.key.toString(),
                     modifier = Modifier
                         .padding(5.dp)
-                        .offset(y = ((-55).dp)+ (index * 19).dp)
+                        .offset(y = ((-55).dp) + (index * 19).dp)
                 )
                 index++
             }
@@ -271,6 +277,7 @@ class HomeActivity : ComponentActivity() {
         maxSteps: Int
     ) {
         val itemHeight = (value.toFloat() / maxSteps.toFloat()) * maxHeight.value
+        val textMeasurer = rememberTextMeasurer()
 
         Spacer(
             modifier = Modifier
@@ -278,6 +285,17 @@ class HomeActivity : ComponentActivity() {
                 .height(itemHeight.dp)
                 .weight(1f)
                 .background(color)
+                .drawBehind {
+                    val textLayoutResult = textMeasurer.measure(value.toString()) // Measure text size
+                    val textWidth = textLayoutResult.size.width.toFloat()
+                    val centerX = size.width / 2 - textWidth / 2 // Center horizontally
+
+                    drawText(
+                        textMeasurer = textMeasurer,
+                        text = value.toString(),
+                        topLeft = Offset(centerX, 0F) // Set text position
+                    )
+                }
         )
 
     }
