@@ -45,6 +45,10 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
+enum class HealthConnectStatus {
+    HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
+}
+
 class ExerciseDataActivity : ComponentActivity() {
 
     private val permissions = setOf(
@@ -61,10 +65,6 @@ class ExerciseDataActivity : ComponentActivity() {
             }
         }
 
-    enum class HealthConnectStatus {
-        HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
-    }
-
     private var healthConnectStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
     private var hasPermissions by mutableStateOf(false)
 
@@ -80,7 +80,7 @@ class ExerciseDataActivity : ComponentActivity() {
 
                 LaunchedEffect(healthConnectStatus) {
                     if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
-                        getPermissions(healthConnect) { granted ->
+                        getPermissions(context, healthConnect) { granted ->
                             hasPermissions = granted
                         }
                     }
@@ -167,12 +167,13 @@ class ExerciseDataActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val healthConnect = HealthConnect(this)
+        val context = this
 
         healthConnectStatus = isHealthConnectAvailable(healthConnect)
 
         if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
             lifecycleScope.launch {
-                getPermissions(healthConnect) { granted ->
+                getPermissions(context, healthConnect) { granted ->
                     hasPermissions = granted
                 }
             }
@@ -226,7 +227,7 @@ class ExerciseDataActivity : ComponentActivity() {
         )
         var data by remember { mutableStateOf<Long?>(null) }
         LaunchedEffect(Unit) {
-            readStepsData(healthConnect) { result ->
+            readStepsData(healthConnect, ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now()) { result ->
                 data = result
             }
         }
@@ -241,10 +242,10 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
-    private fun readStepsData(healthConnect: HealthConnect, callback: (Long?) -> Unit)  {
+    private fun readStepsData(healthConnect: HealthConnect, start : Instant, end : Instant, callback: (Long?) -> Unit)  {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                healthConnect.readStepsInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
+                healthConnect.readStepsInputs(start, end)
             }
             callback(result)
         }
@@ -326,7 +327,7 @@ class ExerciseDataActivity : ComponentActivity() {
                 data = result
             }
         }
-        if (data == null) {
+        if (data.isNullOrEmpty()) {
             Text (text = "No data available")
         } else {
             for (value in data!!)
@@ -357,7 +358,7 @@ class ExerciseDataActivity : ComponentActivity() {
 
     private fun checkPermissions() {
         val healthConnect = HealthConnect(this)
-        getPermissions(healthConnect) { granted ->
+        getPermissions(this, healthConnect) { granted ->
             hasPermissions = granted
         }
     }
@@ -370,8 +371,8 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
-    private fun getPermissions(healthConnect: HealthConnect, callback: (Boolean) -> Unit) {
-        val healthConnectClient = HealthConnectClient.getOrCreate(this)
+    fun getPermissions(context: Context, healthConnect: HealthConnect, callback: (Boolean) -> Unit) {
+        val healthConnectClient = HealthConnectClient.getOrCreate(context)
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 healthConnect.canReadHealthConnectData(healthConnectClient)

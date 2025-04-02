@@ -2,13 +2,16 @@ package com.example.activesphere
 
 import android.content.Context
 import android.health.connect.HealthConnectManager
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -16,6 +19,9 @@ import androidx.health.connect.client.units.Length
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.LocalDateTime
+import java.time.Period
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
@@ -94,5 +100,25 @@ class HealthConnect (private val context: Context) {
         )
         val response = healthConnectClient.readRecords(request)
         return response.records
+    }
+
+    suspend fun aggregateStepsIntoDays(
+        startTime: LocalDateTime,
+        endTime: LocalDateTime
+    ) : List<AggregationResultGroupedByPeriod>? {
+        try {
+            val response =
+                healthConnectClient.aggregateGroupByPeriod(
+                    AggregateGroupByPeriodRequest(
+                        metrics = setOf(StepsRecord.COUNT_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.between(startTime, endTime),
+                        timeRangeSlicer = Period.ofDays(1)
+                    )
+                )
+            return response
+        } catch (e: Exception) {
+            // Run error handling here
+        }
+        return null
     }
 }
