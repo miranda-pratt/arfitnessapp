@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -175,7 +178,6 @@ class HomeActivity : ComponentActivity() {
                 var data by remember { mutableStateOf<List<AggregationResultGroupedByPeriod>?>(null) }
                 LaunchedEffect(Unit) {
                     data = healthConnect.aggregateStepsIntoDays(LocalDateTime.now().minusDays(7), LocalDateTime.now())
-
                 }
                 PlotBarChart(stepsData = data)
             }
@@ -200,11 +202,13 @@ class HomeActivity : ComponentActivity() {
             stepsMap[date] = steps.toInt()
         }
 
+        val stepsSortedMap = stepsMap.toList().sortedByDescending { (date, _) -> date }.toMap()
+
         val borderColor = MaterialTheme.colorScheme.primary
         val density = LocalDensity.current
         val strokeWidth = with(density) { 1.dp.toPx() }
         val maxHeight = 200.dp
-        val maxSteps = stepsMap.values.max()
+        val maxSteps = stepsSortedMap.values.max()
 
         Row(
             modifier = modifier.then(
@@ -231,13 +235,30 @@ class HomeActivity : ComponentActivity() {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            stepsMap.forEach { item ->
+            stepsSortedMap.forEach { item ->
                 Bar(
                     value = item.value,
                     color = Color.Red,
                     maxHeight = maxHeight,
-                    maxSteps = maxSteps,
+                    maxSteps = maxSteps
                 )
+            }
+        }
+        Column (
+            horizontalAlignment = Alignment.Start,
+            modifier = Modifier
+                .rotate(90F)
+                .offset(x=(-50).dp)
+                .padding(horizontal = 8.dp, vertical = 5.dp)
+        ) {
+            var index = 0;
+            stepsSortedMap.forEach { item ->
+                Text(text = item.key.toString(),
+                    modifier = Modifier
+                        .padding(5.dp)
+                        .offset(y = ((-55).dp)+ (index * 19).dp)
+                )
+                index++
             }
         }
     }
