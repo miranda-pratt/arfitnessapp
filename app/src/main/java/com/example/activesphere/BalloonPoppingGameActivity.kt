@@ -54,7 +54,6 @@ import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberRenderer
 import io.github.sceneview.rememberScene
 import io.github.sceneview.rememberView
-import org.opencv.android.OpenCVLoader
 
 class BalloonPoppingGameActivity : AppCompatActivity() {
 
@@ -115,10 +114,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 Surface {
                     if (isARAvailable) {
                         Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show()
-
-                        if (OpenCVLoader.initLocal()) {
-                            println("Hello OpenCV!")
-                        }
 
                         val firebase = Firebase()
                         firebase.unlockAchievement("achievement4")

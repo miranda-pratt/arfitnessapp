@@ -50,9 +50,6 @@ android {
 }
 
 dependencies {
-
-    implementation(project(":opencv"))
-    // Add Firebase
     implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
     implementation("com.google.firebase:firebase-database-ktx")
     implementation("androidx.hilt:hilt-navigation-compose:1.0.0")
