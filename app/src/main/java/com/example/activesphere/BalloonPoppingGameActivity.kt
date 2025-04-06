@@ -37,6 +37,9 @@ import com.google.ar.core.exceptions.UnavailableApkTooOldException
 import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
+import com.google.mlkit.vision.pose.PoseDetection
+import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
+import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import io.github.sceneview.SceneView
 import io.github.sceneview.ar.ARScene
 import io.github.sceneview.ar.rememberARCameraNode
@@ -188,7 +191,15 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                     .intensity(100000f)
                                     .build(engine)
                             ),
-                        )
+                        ) {
+                            // Base pose detector with streaming frames, when depending on the pose-detection sdk
+                            val options = PoseDetectorOptions.Builder()
+                                .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
+                                .setPreferredHardwareConfigs(AccuratePoseDetectorOptions.CPU_GPU)
+                                .build()
+
+                            val poseDetector = PoseDetection.getClient(options)
+                        }
                     }
                     else {
                         Text(
