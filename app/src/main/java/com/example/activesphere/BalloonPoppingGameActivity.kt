@@ -3,7 +3,6 @@ package com.example.activesphere
 import android.Manifest
 import android.content.ContentValues.TAG
 import android.content.pm.PackageManager
-import android.hardware.camera2.CameraAccessException
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Bundle
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,11 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
-import com.google.android.gms.tasks.Task
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
@@ -42,14 +42,15 @@ import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
 import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.pose.Pose
 import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.PoseDetector
+import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
-import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import io.github.sceneview.SceneView
 import io.github.sceneview.ar.ARScene
+import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.rememberARCameraNode
+import io.github.sceneview.loaders.ModelLoader
 import io.github.sceneview.managers.color
 import io.github.sceneview.math.Position
 import io.github.sceneview.node.LightNode
@@ -168,7 +169,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                             sessionConfiguration = { arSession : Session, config : Config ->
                                 config.depthMode = Config.DepthMode.DISABLED // Disable depth for front camera
-                                config.lightEstimationMode = Config.LightEstimationMode.DISABLED
+                                config.lightEstimationMode = Config.LightEstimationMode.ENVIRONMENTAL_HDR
                             },
 
                             modifier = Modifier
@@ -198,18 +199,16 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                             cameraNode = rememberARCameraNode(engine),
 
-//                            childNodes = rememberNodes {
-//                                add(
-//                                    ModelNode(
-//                                        // Load it from a binary .glb in the asset files
-//                                        modelInstance = modelLoader.createModelInstance(
-//                                            assetFileLocation = "models/balloon.glb"
-//                                        ),
-//                                        scaleToUnits = 0.2f,
-//                                        centerOrigin = Position(x = 0.0f, y = 0.0f, z = 0.0f)
-//                                    )
-//                                )
-//                            },
+                            childNodes = rememberNodes {
+                                add(
+                                    ModelNode(
+                                        modelInstance = modelLoader.createModelInstance("models/balloon.glb"),
+                                        scaleToUnits = 0.2f,
+                                        centerOrigin = Position(0.0f, 0.0f, -1.0f)
+                                    )
+                                )
+                            },
+
                             environment = environmentLoader.createEnvironment(
                                 indirectLight = IndirectLight.Builder()
                                     .intensity(100000f)
@@ -217,9 +216,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             ),
 
                             onSessionUpdated = { session, frame ->
-                                session.let {
-                                    detectPoseOnCameraFrame(it, frame, poseDetector)
-                                } ?: Log.d("ARCheck", "Session is null in onSessionUpdated")
+                                detectPoseOnCameraFrame(session, frame, poseDetector)
                             }
                         )
                     }
@@ -253,6 +250,11 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
             poseDetector.process(image)
                 .addOnSuccessListener { pose ->
+                    val nose = pose.getPoseLandmark(PoseLandmark.NOSE)?.position
+                    if (nose != null) {
+                        Log.d("Pose Landmark", "Nose landmark ${nose.x}, ${nose.y}")
+                    }
+
                     for (landmark in pose.allPoseLandmarks) {
                         val x = landmark.position.x
                         val y = landmark.position.y
