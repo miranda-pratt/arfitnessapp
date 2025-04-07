@@ -3,6 +3,7 @@ package com.example.activesphere
 import android.Manifest
 import android.content.ContentValues.TAG
 import android.content.pm.PackageManager
+import android.hardware.camera2.CameraAccessException
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Bundle
@@ -28,16 +29,22 @@ import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
+import com.google.android.gms.tasks.Task
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
+import com.google.ar.core.Frame
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
+import com.google.ar.core.exceptions.NotYetAvailableException
 import com.google.ar.core.exceptions.UnavailableApkTooOldException
 import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.pose.Pose
 import com.google.mlkit.vision.pose.PoseDetection
+import com.google.mlkit.vision.pose.PoseDetector
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import io.github.sceneview.SceneView
@@ -85,20 +92,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         session = null
 
         this.session = arCoreSessionHelper.tryCreateSession()
-        session?.apply {
-            val version = GLES20.glGetString(GLES20.GL_VERSION)
-            Log.d("OpenGL", "GL Version: $version")
 
-            val textureId = IntArray(1)
-            GLES20.glGenTextures(1, textureId, 0)
-            GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, textureId[0])
-            setCameraTextureName(textureId[0])
-            Log.d("OpenGL", "Generated Texture ID: ${textureId[0]}")
-            if (textureId[0] == 0) {
-                Log.e("OpenGL", "Texture ID generation failed!")
-            }
-        }
-        
         arCoreSessionHelper.exceptionCallback =
             { exception ->
                 ARStatus = when (exception) {
@@ -115,6 +109,33 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
             setContent {
                 Surface {
+                    LaunchedEffect(Unit) {
+                        val session = arCoreSessionHelper.tryCreateSession()
+                        if (session != null) {
+                            isARAvailable = true
+                            ARStatus = "AR is available on this device"
+
+                            session.apply {
+                                val version = GLES20.glGetString(GLES20.GL_VERSION)
+                                Log.d("OpenGL", "GL Version: $version")
+
+                                val textureId = IntArray(1)
+                                GLES20.glGenTextures(1, textureId, 0)
+                                GLES20.glBindTexture(
+                                    GLES11Ext.GL_TEXTURE_EXTERNAL_OES,
+                                    textureId[0]
+                                )
+                                setCameraTextureName(textureId[0])
+                                Log.d("OpenGL", "Generated Texture ID: ${textureId[0]}")
+                                if (textureId[0] == 0) {
+                                    Log.e("OpenGL", "Texture ID generation failed!")
+                                }
+                            }
+                        } else {
+                            ARStatus = "Failed to create AR session"
+                        }
+                    }
+
                     if (isARAvailable) {
                         Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show()
 
@@ -130,9 +151,13 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         val environmentLoader = rememberEnvironmentLoader(engine)
                         val collisionSystem = rememberCollisionSystem(view)
 
-                        LaunchedEffect(session) {
-                            session?.resume()
-                        }
+                        // Base pose detector with streaming frames, when depending on the pose-detection sdk
+                        val options = AccuratePoseDetectorOptions.Builder()
+                            .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
+                            .build()
+
+
+                        val poseDetector = PoseDetection.getClient(options)
 
                         ARScene(
                             // Ensure only one camera is in use
@@ -171,35 +196,32 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                     })
                             },
 
-
                             cameraNode = rememberARCameraNode(engine),
 
-                            childNodes = rememberNodes {
-                                add(
-                                    ModelNode(
-                                        // Load it from a binary .glb in the asset files
-                                        modelInstance = modelLoader.createModelInstance(
-                                            assetFileLocation = "models/balloon.glb"
-                                        ),
-                                        scaleToUnits = 0.2f,
-                                        centerOrigin = Position(x = 0.0f, y = 0.0f, z = 0.0f)
-                                    )
-                                )
-                            },
+//                            childNodes = rememberNodes {
+//                                add(
+//                                    ModelNode(
+//                                        // Load it from a binary .glb in the asset files
+//                                        modelInstance = modelLoader.createModelInstance(
+//                                            assetFileLocation = "models/balloon.glb"
+//                                        ),
+//                                        scaleToUnits = 0.2f,
+//                                        centerOrigin = Position(x = 0.0f, y = 0.0f, z = 0.0f)
+//                                    )
+//                                )
+//                            },
                             environment = environmentLoader.createEnvironment(
                                 indirectLight = IndirectLight.Builder()
                                     .intensity(100000f)
                                     .build(engine)
                             ),
-                        ) {
-                            // Base pose detector with streaming frames, when depending on the pose-detection sdk
-                            val options = PoseDetectorOptions.Builder()
-                                .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
-                                .setPreferredHardwareConfigs(AccuratePoseDetectorOptions.CPU_GPU)
-                                .build()
 
-                            val poseDetector = PoseDetection.getClient(options)
-                        }
+                            onSessionUpdated = { session, frame ->
+                                session.let {
+                                    detectPoseOnCameraFrame(it, frame, poseDetector)
+                                } ?: Log.d("ARCheck", "Session is null in onSessionUpdated")
+                            }
+                        )
                     }
                     else {
                         Text(
@@ -214,6 +236,42 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     }
                 }
             }
+    }
+
+    private var isProcessingFrame = false
+
+    private fun detectPoseOnCameraFrame(session: Session, frame: Frame, poseDetector: PoseDetector) {
+
+        if (isProcessingFrame) return
+        isProcessingFrame = true
+
+        if (!frame.hasDisplayGeometryChanged() && frame.timestamp == 0L) return
+
+        try {
+            val cameraImage = frame.acquireCameraImage()
+            val image = InputImage.fromMediaImage(cameraImage, 0)
+
+            poseDetector.process(image)
+                .addOnSuccessListener { pose ->
+                    for (landmark in pose.allPoseLandmarks) {
+                        val x = landmark.position.x
+                        val y = landmark.position.y
+                        Log.d("PoseLandmark", "Landmark ${landmark.landmarkType}: ($x, $y)")
+                    }
+                }
+                .addOnFailureListener { error -> Log.e("PoseDetection", "Failed: ${error.message}") }
+                .addOnCompleteListener {
+                    cameraImage.close()
+                    isProcessingFrame = false
+                }
+
+        } catch (e: NotYetAvailableException) {
+            Log.w("PoseDetection", "Frame not yet available")
+            isProcessingFrame = false
+        } catch (e: Exception) {
+            Log.e("PoseDetection", "Exception: ${e.message}", e)
+            isProcessingFrame = false
+        }
     }
 
     override fun onResume() {
@@ -254,12 +312,11 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkARAvailability() : Boolean{
+    private fun checkARAvailability() {
         val hasCameraPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
         if (!hasCameraPermission) {
             ARStatus = "Camera permission is required for AR.\n \nPlease go to settings -> Apps -> ActiveSphere -> Permissions to enable camera permission."
-            return false
         }
 
         ArCoreApk.getInstance().checkAvailabilityAsync(this) { availability ->
@@ -272,6 +329,5 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 "Sorry, AR is not available on this device"
             }
         }
-        return isARAvailable
     }
 }
