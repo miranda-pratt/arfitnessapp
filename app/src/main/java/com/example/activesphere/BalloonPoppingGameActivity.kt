@@ -3,6 +3,7 @@ package com.example.activesphere
 import android.Manifest
 import android.content.ContentValues.TAG
 import android.content.pm.PackageManager
+import android.media.Image
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Bundle
@@ -16,16 +17,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.google.android.filament.IndirectLight
@@ -48,9 +49,7 @@ import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
 import io.github.sceneview.SceneView
 import io.github.sceneview.ar.ARScene
-import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.rememberARCameraNode
-import io.github.sceneview.loaders.ModelLoader
 import io.github.sceneview.managers.color
 import io.github.sceneview.math.Position
 import io.github.sceneview.node.LightNode
@@ -65,6 +64,10 @@ import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberRenderer
 import io.github.sceneview.rememberScene
 import io.github.sceneview.rememberView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 class BalloonPoppingGameActivity : AppCompatActivity() {
 
@@ -72,6 +75,11 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     private lateinit var arCoreSessionHelper: ARHelper
     private var ARStatus by mutableStateOf("")
     private var session: Session? = null
+
+    private var frameCount = 0
+    private val frameInterval = 30
+
+    private val balloonCoordinates = mutableListOf<BalloonCoordinates>()
 
     private val cameraPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -111,12 +119,11 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             setContent {
                 Surface {
                     LaunchedEffect(Unit) {
-                        val session = arCoreSessionHelper.tryCreateSession()
                         if (session != null) {
                             isARAvailable = true
                             ARStatus = "AR is available on this device"
 
-                            session.apply {
+                            session?.apply {
                                 val version = GLES20.glGetString(GLES20.GL_VERSION)
                                 Log.d("OpenGL", "GL Version: $version")
 
@@ -157,8 +164,41 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
                             .build()
 
-
                         val poseDetector = PoseDetection.getClient(options)
+
+                        val childNodes = remember { mutableStateListOf<ModelNode>() }
+
+                        LaunchedEffect(Unit) {
+                            delay (1000L)
+                            repeat(10) {
+                                try {
+                                    withContext(Dispatchers.Main) {
+                                        val modelInstance = modelLoader.createModelInstance("models/balloon.glb")
+                                        val x = Random.nextDouble(-0.5, 0.5).toFloat()
+                                        val y = Random.nextDouble(0.0, 2.0).toFloat()
+                                        val z = -1.0f
+
+                                        val coordinate = BalloonCoordinates(x, y, z)
+                                        balloonCoordinates.add(coordinate)
+
+                                        val newNode = ModelNode(
+                                            modelInstance = modelInstance,
+                                            scaleToUnits = 0.05f,
+                                            centerOrigin = Position(x, y, z)
+                                        )
+
+                                        Log.d("Balloon", "Balloon node created at x=$x y=$y z=$z")
+
+                                        childNodes.add(newNode)
+                                        delay(2000L)
+                                    }
+                                }
+                                catch (e: Exception)
+                                {
+                                    Log.e("Balloon", "Error creating balloon")
+                                }
+                            }
+                        }
 
                         ARScene(
                             // Ensure only one camera is in use
@@ -199,15 +239,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                             cameraNode = rememberARCameraNode(engine),
 
-                            childNodes = rememberNodes {
-                                add(
-                                    ModelNode(
-                                        modelInstance = modelLoader.createModelInstance("models/balloon.glb"),
-                                        scaleToUnits = 0.2f,
-                                        centerOrigin = Position(0.0f, 0.0f, -1.0f)
-                                    )
-                                )
-                            },
+                            childNodes = childNodes,
 
                             environment = environmentLoader.createEnvironment(
                                 indirectLight = IndirectLight.Builder()
@@ -216,7 +248,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             ),
 
                             onSessionUpdated = { session, frame ->
-                                detectPoseOnCameraFrame(session, frame, poseDetector)
+                                detectPoseOnCameraFrame(frame, poseDetector)
                             }
                         )
                     }
@@ -237,15 +269,16 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     private var isProcessingFrame = false
 
-    private fun detectPoseOnCameraFrame(session: Session, frame: Frame, poseDetector: PoseDetector) {
 
-        if (isProcessingFrame) return
+    private fun detectPoseOnCameraFrame(frame: Frame, poseDetector: PoseDetector) {
+        frameCount++
+        if (frameCount % frameInterval != 0 || isProcessingFrame) return
+
         isProcessingFrame = true
-
-        if (!frame.hasDisplayGeometryChanged() && frame.timestamp == 0L) return
+        val cameraImage: Image?
 
         try {
-            val cameraImage = frame.acquireCameraImage()
+            cameraImage = frame.acquireCameraImage()
             val image = InputImage.fromMediaImage(cameraImage, 0)
 
             poseDetector.process(image)
@@ -261,7 +294,12 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         Log.d("PoseLandmark", "Landmark ${landmark.landmarkType}: ($x, $y)")
                     }
                 }
-                .addOnFailureListener { error -> Log.e("PoseDetection", "Failed: ${error.message}") }
+                .addOnFailureListener { error ->
+                    Log.e(
+                        "PoseDetection",
+                        "Failed: ${error.message}"
+                    )
+                }
                 .addOnCompleteListener {
                     cameraImage.close()
                     isProcessingFrame = false
@@ -291,19 +329,10 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         session?.pause()
-        session?.close()
-        session = null
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        releaseCamera()
-        session?.close()
-        session = null
-    }
-
-    fun releaseCamera() {
-        session?.pause()
         session?.close()
         session = null
     }
