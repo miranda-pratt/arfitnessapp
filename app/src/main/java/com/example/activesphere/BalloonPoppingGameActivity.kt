@@ -2,29 +2,47 @@ package com.example.activesphere
 
 import android.Manifest
 import android.content.ContentValues.TAG
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.PointF
 import android.media.Image
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -54,6 +72,7 @@ import io.github.sceneview.managers.color
 import io.github.sceneview.math.Position
 import io.github.sceneview.node.LightNode
 import io.github.sceneview.node.ModelNode
+import io.github.sceneview.node.Node
 import io.github.sceneview.rememberCollisionSystem
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberEnvironmentLoader
@@ -67,6 +86,7 @@ import io.github.sceneview.rememberView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 class BalloonPoppingGameActivity : AppCompatActivity() {
@@ -78,8 +98,13 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     private var frameCount = 0
     private val frameInterval = 30
+    private var balloonsAdded = 0
 
     private val balloonCoordinates = mutableListOf<BalloonCoordinates>()
+    private val balloonPoppingCount = mutableIntStateOf(0)
+    private val childNodes = mutableStateMapOf<Int, Node>()
+
+    private var isRunning by mutableStateOf(true)
 
     private val cameraPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -147,6 +172,33 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     if (isARAvailable) {
                         Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show()
 
+                        Row (
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ){
+                            Box (
+                                modifier = Modifier
+                                    .background(color = colorResource(R.color.Orange))
+                                    .padding(20.dp)
+                                    .alpha(1f)
+                                    .zIndex(1f)
+                            ) {
+                                Text (
+                                    text = "Balloons Popped: ${balloonPoppingCount.intValue}",
+                                    fontSize = 16.sp
+                                )
+                            }
+
+                            Box (
+                                modifier = Modifier
+                                    .background(color = colorResource(R.color.Orange))
+                                    .padding(20.dp)
+                                    .alpha(1f)
+                                    .zIndex(1f)
+                            ) {
+                                CountdownTimer()
+                            }
+                        }
+
                         val firebase = Firebase()
                         firebase.unlockAchievement("achievement4")
 
@@ -166,19 +218,17 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                         val poseDetector = PoseDetection.getClient(options)
 
-                        val childNodes = remember { mutableStateListOf<ModelNode>() }
-
                         LaunchedEffect(Unit) {
                             delay (1000L)
                             repeat(10) {
                                 try {
                                     withContext(Dispatchers.Main) {
                                         val modelInstance = modelLoader.createModelInstance("models/balloon.glb")
-                                        val x = Random.nextDouble(-0.5, 0.5).toFloat()
-                                        val y = Random.nextDouble(0.0, 2.0).toFloat()
+                                        val x = Random.nextDouble(-5.0, 5.0).toFloat()
+                                        val y = Random.nextDouble(-5.0, 5.0).toFloat()
                                         val z = -1.0f
 
-                                        val coordinate = BalloonCoordinates(x, y, z)
+                                        val coordinate = BalloonCoordinates(balloonsAdded, x, y, z)
                                         balloonCoordinates.add(coordinate)
 
                                         val newNode = ModelNode(
@@ -189,7 +239,8 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                                         Log.d("Balloon", "Balloon node created at x=$x y=$y z=$z")
 
-                                        childNodes.add(newNode)
+                                        childNodes[balloonsAdded] = newNode
+                                        balloonsAdded++
                                         delay(2000L)
                                     }
                                 }
@@ -208,7 +259,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             },
 
                             sessionConfiguration = { arSession : Session, config : Config ->
-                                config.depthMode = Config.DepthMode.DISABLED // Disable depth for front camera
+                                config.depthMode = Config.DepthMode.DISABLED
                                 config.lightEstimationMode = Config.LightEstimationMode.ENVIRONMENTAL_HDR
                             },
 
@@ -239,7 +290,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                             cameraNode = rememberARCameraNode(engine),
 
-                            childNodes = childNodes,
+                            childNodes = childNodes.values.toList(),
 
                             environment = environmentLoader.createEnvironment(
                                 indirectLight = IndirectLight.Builder()
@@ -251,6 +302,9 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                 detectPoseOnCameraFrame(frame, poseDetector)
                             }
                         )
+                        if (!isRunning) {
+                            GameFinish()
+                        }
                     }
                     else {
                         Text(
@@ -283,22 +337,49 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
             poseDetector.process(image)
                 .addOnSuccessListener { pose ->
-                    val nose = pose.getPoseLandmark(PoseLandmark.NOSE)?.position
-                    if (nose != null) {
-                        Log.d("Pose Landmark", "Nose landmark ${nose.x}, ${nose.y}")
-                    }
 
-                    for (landmark in pose.allPoseLandmarks) {
-                        val x = landmark.position.x
-                        val y = landmark.position.y
-                        Log.d("PoseLandmark", "Landmark ${landmark.landmarkType}: ($x, $y)")
+                    val poseList = ArrayList<PointF?>()
+
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.LEFT_WRIST)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.RIGHT_WRIST)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.LEFT_PINKY)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.RIGHT_PINKY)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.LEFT_INDEX)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.RIGHT_INDEX)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.LEFT_THUMB)?.position)
+                    poseList.add(pose.getPoseLandmark(PoseLandmark.RIGHT_THUMB)?.position)
+
+                    for (balloon in balloonCoordinates)
+                    {
+                        for (poses in poseList) {
+                            if (poses != null) {
+
+                                val threshold = 50f
+                                val distanceX = balloon.getXCoordinate() - poses.x
+                                val distanceY = balloon.getYCoordinate() - poses.y
+
+                                val distance = sqrt((distanceX * distanceX) + (distanceY * distanceY))
+
+                                if (distance <= threshold) {
+                                    Log.d("Balloon", "Balloon popped!")
+                                    val balloonNumber = balloon.getBalloonNumber()
+                                    balloonCoordinates.remove(balloon)
+                                    childNodes.remove(balloonNumber)
+                                    balloonPoppingCount.intValue++
+                                }
+                            }
+                        }
                     }
+                    cameraImage.close()
+                    isProcessingFrame = false
                 }
                 .addOnFailureListener { error ->
                     Log.e(
                         "PoseDetection",
                         "Failed: ${error.message}"
                     )
+                    cameraImage.close()
+                    isProcessingFrame = false
                 }
                 .addOnCompleteListener {
                     cameraImage.close()
@@ -311,6 +392,88 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.e("PoseDetection", "Exception: ${e.message}", e)
             isProcessingFrame = false
+        }
+    }
+
+    @Composable
+    private fun CountdownTimer() {
+        var timeLeft by remember { mutableStateOf(30000L) }
+
+        object : CountDownTimer(timeLeft, 1000) {
+            override fun onTick(millisUntilFinished: Long) {
+                timeLeft = millisUntilFinished
+            }
+
+            override fun onFinish() {
+                isRunning = false
+            }
+        }
+
+        Text (
+            text = "Time remaining: { $timeLeft } seconds"
+        )
+    }
+
+    @Composable
+    private fun GameFinish() {
+        session?.close()
+        session = null
+        DisplayGameOverScreen()
+    }
+
+    @Composable
+    private fun DisplayGameOverScreen() {
+        Box (
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.7f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text (
+                text = "Game Over!",
+                textAlign = TextAlign.Center,
+                color = Color.Red,
+                fontSize = 45.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
+            )
+
+            Text (
+                text = "Balloons popped: {$balloonPoppingCount}"
+            )
+
+            val context = LocalContext.current
+
+            Button(
+                onClick = {
+                    val intent = Intent(context, BalloonPoppingGameActivity::class.java)
+                    context.startActivity(intent)
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                modifier = Modifier
+                    .padding(vertical = 50.dp)
+            ) {
+                Text (
+                    text = "Play Again",
+                    color = Color.Black,
+                )
+            }
+
+            Button(
+                onClick = {
+                    val intent = Intent(context, HomeActivity::class.java)
+                    context.startActivity(intent)
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                modifier = Modifier
+                    .padding(vertical = 50.dp)
+            ) {
+                Text (
+                    text = "Return to home",
+                    color = Color.Black,
+                )
+            }
         }
     }
 
