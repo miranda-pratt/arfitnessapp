@@ -187,15 +187,15 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         text = "Achievements",
         textAlign = TextAlign.Center,
         color = Color.Red,
-        fontSize = 45.sp,
+        fontSize = 40.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
-            .padding(vertical = 20.dp, horizontal = 50.dp)
+            .padding(vertical = 20.dp, horizontal = 40.dp)
     )
 
     Row (
         modifier = Modifier
-            .padding(horizontal = 20.dp, vertical = 20.dp)
+            .padding(horizontal = 10.dp, vertical = 20.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -219,7 +219,7 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
 
     Row (
         modifier = Modifier
-            .padding(horizontal = 20.dp, vertical = 20.dp)
+            .padding(horizontal = 10.dp, vertical = 20.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -242,7 +242,7 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
 
     Row (
         modifier = Modifier
-            .padding(horizontal = 20.dp, vertical = 20.dp)
+            .padding(horizontal = 10.dp, vertical = 20.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

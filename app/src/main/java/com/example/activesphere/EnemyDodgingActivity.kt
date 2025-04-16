@@ -46,14 +46,14 @@ class EnemyDodgingActivity : ComponentActivity() {
                                 lineHeight = 40.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .padding(vertical = 50.dp, horizontal = 20.dp)
+                                    .padding(vertical = 20.dp, horizontal = 20.dp)
                             )
                             Text(
                                 text = context.getString(R.string.enemy_dodging_game),
                                 textAlign = TextAlign.Center,
-                                fontSize = 18.sp,
+                                fontSize = 16.sp,
                                 modifier = Modifier
-                                    .padding(horizontal = 20.dp, vertical = 20.dp)
+                                    .padding(horizontal = 10.dp, vertical = 10.dp)
                             )
                             Button(
                                 onClick = {
@@ -65,7 +65,7 @@ class EnemyDodgingActivity : ComponentActivity() {
                                     )
                                 ),
                                 modifier = Modifier
-                                    .padding(vertical = 50.dp)
+                                    .padding(vertical = 10.dp)
                                     .align(Alignment.CenterHorizontally)
                             ) {
                                 Text(

@@ -47,13 +47,13 @@ class BalloonPoppingActivity : ComponentActivity() {
                                 lineHeight = 40.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .padding(vertical = 50.dp, horizontal = 20.dp)
+                                    .padding(vertical = 10.dp, horizontal = 20.dp)
                             )
                             Text (
                                 text = context.getString(R.string.balloon_popping_game),
                                 textAlign = TextAlign.Center,
-                                fontSize = 18.sp,
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
+                                fontSize = 16.sp,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
                             )
                             Button(
                                 onClick = {
@@ -62,7 +62,7 @@ class BalloonPoppingActivity : ComponentActivity() {
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
                                 modifier = Modifier
-                                    .padding(vertical = 50.dp)
+                                    .padding(vertical = 10.dp)
                                     .align(Alignment.CenterHorizontally)
                             ) {
                                 Text (

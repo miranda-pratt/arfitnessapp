@@ -7,7 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -212,14 +219,13 @@ class HomeActivity : ComponentActivity() {
         val borderColor = MaterialTheme.colorScheme.primary
         val density = LocalDensity.current
         val strokeWidth = with(density) { 1.dp.toPx() }
-        val maxHeight = 200.dp
+        val maxHeight = 170.dp
         val maxSteps = stepsSortedMap.values.max()
 
-        Row(
+        Column(
             modifier = modifier.then(
                 Modifier
-                    .padding(horizontal = 5.dp)
-                    .height(maxHeight)
+                    .height(maxHeight + 30.dp)
                     .drawBehind {
                         // draw X-Axis
                         drawLine(
@@ -235,42 +241,48 @@ class HomeActivity : ComponentActivity() {
                             end = Offset(0f, size.height),
                             strokeWidth = strokeWidth
                         )
-
                     }
-            ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
-        ) {
-            stepsSortedMap.forEach { item ->
-                Bar(
-                    value = item.value,
-                    color = Color.Red,
-                    maxHeight = maxHeight,
-                    maxSteps = maxSteps
-                )
-            }
-        }
-        Column (
-            horizontalAlignment = Alignment.Start,
-            modifier = Modifier
-                .rotate(90F)
-                .offset(x = (-50).dp)
-                .padding(horizontal = 8.dp, vertical = 5.dp)
-        ) {
-            var index = 0;
-            stepsSortedMap.forEach { item ->
-                Text(text = item.key.toString(),
-                    modifier = Modifier
-                        .padding(5.dp)
-                        .offset(y = ((-55).dp) + (index * 19).dp)
-                )
-                index++
+            )
+        )
+        {
+            LazyRow(
+            ) {
+                items(stepsSortedMap.entries.toList()) { item ->
+                    Box(
+                        modifier = Modifier
+                            .height(maxHeight + 30.dp) // make sure Box fills the full height
+                            .padding(horizontal = 2.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom,
+                            modifier = Modifier
+                                .align(Alignment.BottomStart) // anchor to bottom
+                                .offset(y = 20.dp)
+                        ) {
+                            Bar(
+                                value = item.value,
+                                color = Color.Red,
+                                maxHeight = maxHeight,
+                                maxSteps = maxSteps
+                            )
+                            Text(
+                                text = item.key.toString().takeLast(5),
+                                fontSize = 10.sp,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .offset(y = 20.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 
     @Composable
-    private fun RowScope.Bar(
+    private fun Bar(
         value: Int,
         color: Color,
         maxHeight: Dp,
@@ -279,21 +291,22 @@ class HomeActivity : ComponentActivity() {
         val itemHeight = (value.toFloat() / maxSteps.toFloat()) * maxHeight.value
         val textMeasurer = rememberTextMeasurer()
 
+        val textStyle = TextStyle(
+            fontSize = 10.sp,
+        )
+
         Spacer(
             modifier = Modifier
                 .padding(horizontal = 5.dp)
                 .height(itemHeight.dp)
-                .weight(1f)
+                .width(30.dp)
                 .background(color)
                 .drawBehind {
-                    val textLayoutResult = textMeasurer.measure(value.toString()) // Measure text size
-                    val textWidth = textLayoutResult.size.width.toFloat()
-                    val centerX = size.width / 2 - textWidth / 2 // Center horizontally
-
                     drawText(
                         textMeasurer = textMeasurer,
                         text = value.toString(),
-                        topLeft = Offset(centerX, 0F) // Set text position
+                        topLeft = Offset(3f, 0F),
+                        style = textStyle
                     )
                 }
         )

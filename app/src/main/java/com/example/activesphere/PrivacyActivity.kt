@@ -123,8 +123,8 @@ fun PrivacyButton(modifier: Modifier, viewModel: TargetViewModel = hiltViewModel
 fun PrivacyTable()
 {
     // Each cell of a column must have the same weight.
-    val column1Weight = .35f 
-    val column2Weight = .65f
+    val column1Weight = .40f
+    val column2Weight = .60f
     Column(
         Modifier
             .padding(10.dp, bottom = 30.dp)

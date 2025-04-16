@@ -46,7 +46,7 @@ class HealthConnect (private val context: Context) {
     }
 
     fun isHealthConnectAvailable(): Boolean {
-        val availabilityStatus = HealthConnectClient.sdkStatus(context)
+        val availabilityStatus = HealthConnectClient.getSdkStatus(context)
         val packageManager = this.context.packageManager
         val intent = packageManager.getLaunchIntentForPackage("com.google.android.apps.healthdata")
         if (availabilityStatus == HealthConnectClient.SDK_UNAVAILABLE || intent == null) {

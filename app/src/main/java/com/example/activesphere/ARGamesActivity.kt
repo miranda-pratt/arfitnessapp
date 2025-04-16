@@ -40,7 +40,7 @@ class ARGamesActivity : ComponentActivity() {
                     content = { padding ->
                         Column (
                             modifier = Modifier
-                                .padding(30.dp)
+                                .padding(15.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
                             ARGamesScreen()
@@ -77,12 +77,14 @@ fun ARGamesScreen() {
             val intent = Intent(context, BalloonPoppingActivity::class.java)
             context.startActivity(intent)
         },
-        contentPadding = (PaddingValues(horizontal = 40.dp, vertical = 20.dp)),
+        contentPadding = (PaddingValues(horizontal = 20.dp, vertical = 20.dp)),
         modifier = Modifier
             .padding(20.dp)
     ) {
         Row (
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+            .padding(horizontal = 10.dp)
         ) {
             Image (
                 painter = painterResource(id = R.drawable.balloon_black),
@@ -111,12 +113,14 @@ fun ARGamesScreen() {
             val intent = Intent(context, EnemyDodgingActivity::class.java)
             context.startActivity(intent)
         },
-        contentPadding = (PaddingValues(horizontal = 40.dp, vertical = 20.dp)),
+        contentPadding = (PaddingValues(horizontal = 20.dp, vertical = 20.dp)),
         modifier = Modifier
             .padding(20.dp)
     ) {
         Row (
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(horizontal = 10.dp)
         ) {
             Image (
                 painter = painterResource(id = R.drawable.ghost_black),
@@ -145,12 +149,14 @@ fun ARGamesScreen() {
             val intent = Intent(context, DragonFightingActivity::class.java)
             context.startActivity(intent)
         },
-        contentPadding = (PaddingValues(horizontal = 40.dp, vertical = 20.dp)),
+        contentPadding = (PaddingValues(horizontal = 20.dp, vertical = 20.dp)),
         modifier = Modifier
             .padding(20.dp)
     ) {
         Row (
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(horizontal = 10.dp)
         )
         {
             Image (

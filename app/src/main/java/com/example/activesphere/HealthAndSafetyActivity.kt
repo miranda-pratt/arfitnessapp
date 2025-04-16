@@ -51,16 +51,16 @@ fun HealthAndSafetyScreen(modifier: Modifier = Modifier) {
             text = "Health and Safety",
             textAlign = TextAlign.Center,
             color = Color.Red,
-            fontSize = 45.sp,
+            fontSize = 40.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
-                .padding(horizontal = 20.dp, vertical = 20.dp)
+                .padding(horizontal = 10.dp, vertical = 15.dp)
         )
         Text (
             text = context.getString(R.string.health_and_safety),
             textAlign = TextAlign.Center,
             modifier = Modifier
-                    .padding(horizontal = 20.dp, vertical = 20.dp)
+                    .padding(horizontal = 20.dp, vertical = 15.dp)
         )
         HealthAndSafetyButton(modifier = modifier)
     }
@@ -82,7 +82,7 @@ fun HealthAndSafetyButton(modifier: Modifier, viewModel: TargetViewModel = hiltV
         },
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         modifier = Modifier
-            .padding(vertical = 30.dp)
+            .padding(vertical = 20.dp)
     )
     {
         Text(

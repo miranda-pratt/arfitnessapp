@@ -32,8 +32,8 @@ class Navbar (val modifier: Modifier) {
                         painter = painterResource(id = R.drawable.home),
                         contentDescription = "Home",
                         modifier = Modifier
-                            .height(40.dp)
-                            .width(40.dp)
+                            .height(30.dp)
+                            .width(30.dp)
                     ) },
                 selected = false,
                 onClick = {
@@ -47,8 +47,8 @@ class Navbar (val modifier: Modifier) {
                         painter = painterResource(id = R.drawable.ar),
                         contentDescription = "AR Fitness Games",
                         modifier = Modifier
-                            .height(40.dp)
-                            .width(40.dp)
+                            .height(30.dp)
+                            .width(30.dp)
                     ) },
                 selected = false,
                 onClick = {
@@ -62,8 +62,8 @@ class Navbar (val modifier: Modifier) {
                         painter = painterResource(id = R.drawable.run),
                         contentDescription = "Exercise Data",
                         modifier = Modifier
-                            .height(40.dp)
-                            .width(40.dp)
+                            .height(30.dp)
+                            .width(30.dp)
                     ) },
                 selected = false,
                 onClick = {
@@ -77,8 +77,8 @@ class Navbar (val modifier: Modifier) {
                         painter = painterResource(id = R.drawable.trophy),
                         contentDescription = "Achievements",
                         modifier = Modifier
-                            .height(40.dp)
-                            .width(40.dp)
+                            .height(30.dp)
+                            .width(30.dp)
                     ) },
                 selected = false,
                 onClick = {
@@ -92,8 +92,8 @@ class Navbar (val modifier: Modifier) {
                         painter = painterResource(id = R.drawable.settings),
                         contentDescription = "Settings",
                         modifier = Modifier
-                            .height(40.dp)
-                            .width(40.dp)
+                            .height(30.dp)
+                            .width(30.dp)
                     ) },
                 selected = false,
                 onClick = {

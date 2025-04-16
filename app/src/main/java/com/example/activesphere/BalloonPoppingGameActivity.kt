@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -178,9 +180,9 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             Box (
                                 modifier = Modifier
                                     .background(color = colorResource(R.color.Orange))
-                                    .padding(20.dp)
+                                    .padding(horizontal = 25.dp, vertical = 35.dp)
                                     .alpha(1f)
-                                    .zIndex(1f)
+                                    .zIndex(2f)
                             ) {
                                 Text (
                                     text = "Balloons Popped: ${balloonPoppingCount.intValue}",
@@ -191,9 +193,9 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             Box (
                                 modifier = Modifier
                                     .background(color = colorResource(R.color.Orange))
-                                    .padding(20.dp)
+                                    .padding(25.dp)
                                     .alpha(1f)
-                                    .zIndex(1f)
+                                    .zIndex(2f)
                             ) {
                                 CountdownTimer()
                             }
@@ -397,20 +399,22 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     @Composable
     private fun CountdownTimer() {
-        var timeLeft by remember { mutableStateOf(30000L) }
+        var timeLeft by remember { mutableLongStateOf(30000L) }
 
-        object : CountDownTimer(timeLeft, 1000) {
-            override fun onTick(millisUntilFinished: Long) {
-                timeLeft = millisUntilFinished
+        LaunchedEffect(key1 = timeLeft) {
+            if (timeLeft > 0) {
+                delay(1000L)
+                timeLeft -= 1000L
             }
 
-            override fun onFinish() {
+            if (timeLeft <= 0) {
                 isRunning = false
             }
         }
 
         Text (
-            text = "Time remaining: { $timeLeft } seconds"
+            text = "Time remaining: ${timeLeft / 1000} seconds",
+            fontSize = 16.sp
         )
     }
 
@@ -423,13 +427,13 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     @Composable
     private fun DisplayGameOverScreen() {
-        Box (
+        Column (
             modifier = Modifier
+                .background(color = Color.Black)
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.7f)),
-            contentAlignment = Alignment.Center
+                .zIndex(3f)
         ) {
-            Text (
+            Text(
                 text = "Game Over!",
                 textAlign = TextAlign.Center,
                 color = Color.Red,
@@ -439,8 +443,8 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     .padding(horizontal = 20.dp, vertical = 20.dp)
             )
 
-            Text (
-                text = "Balloons popped: {$balloonPoppingCount}"
+            Text(
+                text = "Balloons popped: {${balloonPoppingCount.intValue}}"
             )
 
             val context = LocalContext.current
@@ -454,7 +458,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 modifier = Modifier
                     .padding(vertical = 50.dp)
             ) {
-                Text (
+                Text(
                     text = "Play Again",
                     color = Color.Black,
                 )

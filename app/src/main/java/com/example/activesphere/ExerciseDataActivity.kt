@@ -97,10 +97,10 @@ class ExerciseDataActivity : ComponentActivity() {
                                 text = "Exercise Data",
                                 textAlign = TextAlign.Center,
                                 color = Color.Red,
-                                fontSize = 45.sp,
+                                fontSize = 40.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .padding(vertical = 30.dp, horizontal = 40.dp)
+                                    .padding(vertical = 30.dp, horizontal = 35.dp)
                             )
                             Text(
                                 text = "Health Connect Status",

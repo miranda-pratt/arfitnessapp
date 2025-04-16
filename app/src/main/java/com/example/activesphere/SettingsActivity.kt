@@ -75,7 +75,7 @@ class SettingsActivity : ComponentActivity() {
                                 fontSize = 45.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .padding(vertical = 30.dp)
+                                    .padding(vertical = 20.dp)
                                     .align(Alignment.CenterHorizontally)
                             )
 
@@ -129,14 +129,14 @@ class SettingsActivity : ComponentActivity() {
                                 fontSize = 14.sp,
                                 headerText = "About the app",
                                 bodyText = getString(R.string.about_the_app),
-                                modifier = Modifier.padding(padding)
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 25.dp)
                             )
 
                             ExpandableText(
                                 fontSize = 14.sp,
                                 headerText = "Acknowledgements",
                                 bodyText = getString(R.string.acknowledgements),
-                                modifier = Modifier.padding(padding)
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 25.dp)
                             )
                         }
                     },
@@ -174,7 +174,7 @@ class SettingsActivity : ComponentActivity() {
 
         // Box composable containing the Text composable.
         Box(modifier = Modifier
-            .padding(horizontal = 20.dp, vertical =  10.dp)
+            .padding(horizontal = 10.dp, vertical =  5.dp)
             .border(color = colorResource(R.color.Orange), width = 3.dp)
             .offset(y = (-5).dp)
             .clickable(clickable) {
@@ -184,27 +184,26 @@ class SettingsActivity : ComponentActivity() {
             .then(modifier)
         ) {
             Row(
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(horizontal = 20.dp, vertical = 2.dp)
+                    .fillMaxWidth()
+                    .padding(vertical = 5.dp)
             )
             {
                 Text(
                     text = headerText,
                     modifier = Modifier
-                        .padding(horizontal = 20.dp)
-                        .offset(x= 30.dp, y = (-20).dp)
+                        .offset(y = (-20).dp)
                 )
-                Spacer(modifier = Modifier.weight(1f))
 
                 Image(
                     painter = painterResource(id = R.drawable.down_arrow),
                     contentDescription = "Down arrow",
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
-                        .height(30.dp)
-                        .width(30.dp)
-                        .offset(x= 20.dp, y= (-20).dp)
+                        .height(20.dp)
+                        .width(20.dp)
+                        .offset(y= (-20).dp)
                         .rotate(angle)
                 )
             }
@@ -214,7 +213,7 @@ class SettingsActivity : ComponentActivity() {
                 modifier = textModifier
                     .fillMaxWidth()
                     .animateContentSize()
-                    .offset(y = 8.dp)
+                    .offset(y = 6.dp)
                     .padding(horizontal = 5.dp),
                 text = buildAnnotatedString {
                     if (clickable) {
