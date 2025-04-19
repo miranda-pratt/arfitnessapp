@@ -4,10 +4,7 @@ import android.Manifest
 import android.content.ContentValues.TAG
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.PointF
 import android.media.Image
-import android.opengl.GLES11Ext
-import android.opengl.GLES20
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -48,11 +45,13 @@ import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
+import com.google.android.filament.View
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.CameraConfig
 import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
+import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingState
 import com.google.ar.core.exceptions.CameraNotAvailableException
@@ -69,6 +68,7 @@ import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
 import io.github.sceneview.SceneView
 import io.github.sceneview.ar.ARScene
 import io.github.sceneview.ar.rememberARCameraNode
+import io.github.sceneview.loaders.ModelLoader
 import io.github.sceneview.managers.color
 import io.github.sceneview.math.Position
 import io.github.sceneview.node.LightNode
@@ -83,10 +83,11 @@ import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberRenderer
 import io.github.sceneview.rememberScene
 import io.github.sceneview.rememberView
+import io.github.sceneview.utils.worldToScreen
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import kotlin.math.sqrt
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class BalloonPoppingGameActivity : AppCompatActivity() {
@@ -95,18 +96,15 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     private lateinit var arCoreSessionHelper: ARHelper
     private var ARStatus by mutableStateOf("")
     private var session: Session? = null
-
     private var frameCount = 0
     private val frameInterval = 30
     private var balloonsAdded = 0
-
     private val balloonCoordinates = mutableListOf<BalloonCoordinates>()
     private val balloonPoppingCount = mutableIntStateOf(0)
     private val childNodes = mutableStateMapOf<Int, Node>()
-
     private var isRunning by mutableStateOf(true)
-
     private lateinit var poseDetector: PoseDetector
+    private var hasSpawnedBalloons = false
 
     private val cameraPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -156,56 +154,12 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         if (session != null) {
                             isARAvailable = true
                             ARStatus = "AR is available on this device"
-
-                            session?.apply {
-                                val version = GLES20.glGetString(GLES20.GL_VERSION)
-                                Log.d("OpenGL", "GL Version: $version")
-
-                                val textureId = IntArray(1)
-                                GLES20.glGenTextures(1, textureId, 0)
-                                GLES20.glBindTexture(
-                                    GLES11Ext.GL_TEXTURE_EXTERNAL_OES,
-                                    textureId[0]
-                                )
-                                setCameraTextureName(textureId[0])
-                                Log.d("OpenGL", "Generated Texture ID: ${textureId[0]}")
-                                if (textureId[0] == 0) {
-                                    Log.e("OpenGL", "Texture ID generation failed!")
-                                }
-                            }
                         } else {
                             ARStatus = "Failed to create AR session"
                         }
                     }
 
                     if (isARAvailable) {
-                        Row (
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ){
-                            Box (
-                                modifier = Modifier
-                                    .background(color = colorResource(R.color.Orange))
-                                    .padding(horizontal = 25.dp, vertical = 35.dp)
-                                    .alpha(1f)
-                                    .zIndex(2f)
-                            ) {
-                                Text (
-                                    text = "Balloons Popped: ${balloonPoppingCount.intValue}",
-                                    fontSize = 16.sp
-                                )
-                            }
-
-                            Box (
-                                modifier = Modifier
-                                    .background(color = colorResource(R.color.Orange))
-                                    .padding(25.dp)
-                                    .alpha(1f)
-                                    .zIndex(2f)
-                            ) {
-                                CountdownTimer()
-                            }
-                        }
-
                         val firebase = Firebase()
                         firebase.unlockAchievement("achievement4")
 
@@ -217,40 +171,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         val materialLoader = rememberMaterialLoader(engine)
                         val environmentLoader = rememberEnvironmentLoader(engine)
                         val collisionSystem = rememberCollisionSystem(view)
-
-                        LaunchedEffect(Unit) {
-                            if (!isRunning) return@LaunchedEffect
-                            delay (1000L)
-                            repeat(10) {
-                                try {
-                                    withContext(Dispatchers.Main) {
-                                        val modelInstance = modelLoader.createModelInstance("models/balloon.glb")
-                                        val x = Random.nextDouble(-3.0, 3.0).toFloat()
-                                        val y = Random.nextDouble(-3.0, 3.0).toFloat()
-                                        val z = -1.0f
-
-                                        val coordinate = BalloonCoordinates(balloonsAdded, x, y, z)
-                                        balloonCoordinates.add(coordinate)
-
-                                        val newNode = ModelNode(
-                                            modelInstance = modelInstance,
-                                            scaleToUnits = 0.05f,
-                                            centerOrigin = Position(x, y, z)
-                                        )
-
-                                        Log.d("Balloon", "Balloon node created at x=$x y=$y z=$z")
-
-                                        childNodes[balloonsAdded] = newNode
-                                        balloonsAdded++
-                                        delay(2000L)
-                                    }
-                                }
-                                catch (e: Exception)
-                                {
-                                    Log.e("Balloon", "Error creating balloon")
-                                }
-                            }
-                        }
 
                         ARScene(
                             sessionCameraConfig = {
@@ -289,7 +209,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                             },
 
                             cameraNode = rememberARCameraNode(engine),
-
                             childNodes = childNodes.values.toList(),
 
                             environment = environmentLoader.createEnvironment(
@@ -298,32 +217,44 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                     .build(engine)
                             ),
 
-                            onSessionUpdated = { session, frame ->
-                                val viewMatrix = FloatArray(16)
-                                val projectionMatrix = FloatArray(16)
-
-                                val screenWidth = resources.displayMetrics.widthPixels
-                                val screenHeight = resources.displayMetrics.heightPixels
-
-                                frame.camera.getViewMatrix(viewMatrix, 0)
-                                frame.camera.getProjectionMatrix(projectionMatrix, 0, 0.1f, 100.0f)
-
-                                detectPoseOnCameraFrame(frame, poseDetector)
-
-                                childNodes.forEach { (_, node) ->
-                                    val worldPos = floatArrayOf(node.worldPosition.x, node.worldPosition.y, node.worldPosition.z, 1f)
-
-                                    val screenPos = worldToScreen(worldPos, viewMatrix, projectionMatrix, screenWidth, screenHeight)
-                                    if (screenPos != null) {
-                                        Log.d("BalloonScreenPos", "Screen pos: ${screenPos.x}, ${screenPos.y}")
-                                    }
+                            onSessionUpdated = { _, frame ->
+                                if (!hasSpawnedBalloons && frame.camera.trackingState == TrackingState.TRACKING) {
+                                    hasSpawnedBalloons = true
+                                    spawnBalloons(modelLoader, frame.camera.pose)
                                 }
-
+                                detectPoseOnCameraFrame(frame, poseDetector, view)
                             }
                         )
                         if (!isRunning) {
                             GameFinish()
                         }
+                        Row (
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ){
+                            Box (
+                                modifier = Modifier
+                                    .background(color = colorResource(R.color.Orange))
+                                    .padding(horizontal = 25.dp, vertical = 35.dp)
+                                    .alpha(1f)
+                                    .zIndex(2f)
+                            ) {
+                                Text (
+                                    text = "Balloons Popped: ${balloonPoppingCount.intValue}",
+                                    fontSize = 16.sp
+                                )
+                            }
+
+                            Box (
+                                modifier = Modifier
+                                    .background(color = colorResource(R.color.Orange))
+                                    .padding(25.dp)
+                                    .alpha(1f)
+                                    .zIndex(2f)
+                            ) {
+                                CountdownTimer()
+                            }
+                        }
+
                     }
                     else {
                         Text(
@@ -353,12 +284,10 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             }
         }
 
-
         // If no front camera is available, use any available camera
-        if (selectedConfig == null && !supportedConfigs.isEmpty()) {
+        if (selectedConfig == null && supportedConfigs.isNotEmpty()) {
             selectedConfig = supportedConfigs[0]
         }
-
 
         // Apply the selected camera config
         if (selectedConfig != null) {
@@ -370,9 +299,40 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         return selectedConfig
     }
 
+    private fun spawnBalloons(modelLoader: ModelLoader, framePose: Pose?) {
+        val modelInstance = modelLoader.createModelInstance("models/balloon.glb")
+        CoroutineScope(Dispatchers.Main.immediate).launch {
+            repeat(10) {
+                framePose?.let { pose ->
+                    val forward = floatArrayOf(0f, 0f, -1.0f)  // 1m forward in camera space
+                    val newPose = pose.compose(Pose.makeTranslation(forward))
+
+                    val x = newPose.tx() + Random.nextFloat() * 0.6f - 0.1f
+                    val y = newPose.ty() + 0.2f + Random.nextFloat() * 0.4f
+                    val z = newPose.tz()
+
+                    val coordinate = BalloonCoordinates(balloonsAdded, x, y)
+                    balloonCoordinates.add(coordinate)
+
+                    val newNode = ModelNode(
+                        modelInstance = modelInstance,
+                        scaleToUnits = 0.05f,
+                        centerOrigin = Position(x, y, z)
+                    )
+
+                    Log.d("Balloon", "Spawned balloon at x=$x y=$y z=$z")
+                    childNodes[balloonsAdded] = newNode
+                    balloonsAdded++
+
+                    delay(2000L)
+                }
+            }
+        }
+    }
+
     private var isProcessingFrame = false
 
-    private fun detectPoseOnCameraFrame(frame: Frame, poseDetector: PoseDetector) {
+    private fun detectPoseOnCameraFrame(frame: Frame, poseDetector: PoseDetector, view: View) {
         frameCount++
         if (frameCount % frameInterval != 0 || isProcessingFrame) return
 
@@ -385,44 +345,45 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             cameraImage = frame.acquireCameraImage()
             val image = InputImage.fromMediaImage(cameraImage, 0)
 
-            val screenWidth = resources.displayMetrics.widthPixels
-            val screenHeight = resources.displayMetrics.heightPixels
-
-            val viewMatrix = FloatArray(16)
-            val projectionMatrix = FloatArray(16)
-            frame.camera.getViewMatrix(viewMatrix, 0)
-            frame.camera.getProjectionMatrix(projectionMatrix, 0, 0.1f, 100.0f)
-
             poseDetector.process(image)
                 .addOnSuccessListener { pose ->
-                    val poseList = listOfNotNull(
-                        pose.getPoseLandmark(PoseLandmark.LEFT_WRIST)?.position,
-                        pose.getPoseLandmark(PoseLandmark.RIGHT_WRIST)?.position,
+                    var poseList = listOfNotNull(
                         pose.getPoseLandmark(PoseLandmark.LEFT_PINKY)?.position,
-                        pose.getPoseLandmark(PoseLandmark.RIGHT_PINKY)?.position,
                         pose.getPoseLandmark(PoseLandmark.LEFT_INDEX)?.position,
-                        pose.getPoseLandmark(PoseLandmark.RIGHT_INDEX)?.position,
-                        pose.getPoseLandmark(PoseLandmark.LEFT_THUMB)?.position,
-                        pose.getPoseLandmark(PoseLandmark.RIGHT_THUMB)?.position
-                    )
+                        pose.getPoseLandmark(PoseLandmark.RIGHT_PINKY)?.position,
+                        pose.getPoseLandmark(PoseLandmark.RIGHT_INDEX)?.position)
+                    if (poseList.isEmpty()) {
+                        poseList = listOfNotNull(
+                            pose.getPoseLandmark(PoseLandmark.LEFT_WRIST)?.position,
+                            pose.getPoseLandmark(PoseLandmark.RIGHT_WRIST)?.position)
+                    }
+                    if (poseList.isEmpty()) {
+                        poseList = listOfNotNull(
+                            pose.getPoseLandmark(PoseLandmark.LEFT_THUMB)?.position,
+                            pose.getPoseLandmark(PoseLandmark.RIGHT_THUMB)?.position)
+                    }
+
+                    // check for empty list and report if that happens?
+                    if (poseList.isEmpty()) {
+                        Log.d("Poses", "Empty pose list")
+                    }
 
                     val poppedBalloons = mutableListOf<BalloonCoordinates>()
 
                     for (balloon in balloonCoordinates) {
-                        val worldPos = floatArrayOf(
-                            balloon.getXCoordinate(),
-                            balloon.getYCoordinate(),
-                            balloon.getZCoordinate(),
-                            1f
-                        )
-                        val screenPos = worldToScreen(worldPos, viewMatrix, projectionMatrix, screenWidth, screenHeight)
+                        val position = Position(balloon.getXCoordinate(), balloon.getYCoordinate(), -1f)
+                        val screenPos = view.worldToScreen(position)
                         if (screenPos != null) {
                             for (posePoint in poseList) {
+                                Log.d("Pose", "Pose: ${posePoint.x}, ${posePoint.y}")
+                                Log.d("Balloon", "Balloon: ${screenPos.x}, ${screenPos.y}")
                                 val dx = screenPos.x - posePoint.x
                                 val dy = screenPos.y - posePoint.y
-                                val distance = sqrt(dx * dx + dy * dy)
 
-                                if (distance < 100f) { // tweak threshold as needed
+                                val distance = (dx * dx + dy * dy)
+
+                                // Remove square root as computationally expensive
+                                if (distance < (100f * 100f)) { // tweak threshold as needed
                                     Log.d("Balloon", "Balloon popped at distance $distance!")
                                     val balloonNumber = balloon.getBalloonNumber()
                                     poppedBalloons.add(balloon)
@@ -457,7 +418,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         }
     }
 
-
     @Composable
     private fun CountdownTimer() {
         var timeLeft by remember { mutableLongStateOf(30000L) }
@@ -490,9 +450,10 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     private fun DisplayGameOverScreen() {
         Column (
             modifier = Modifier
-                .background(color = Color.Black)
+                .background(color = Color.White)
                 .fillMaxSize()
                 .zIndex(3f)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
             Text(
                 text = "Game Over!",
@@ -505,7 +466,10 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             )
 
             Text(
-                text = "Balloons popped: ${balloonPoppingCount.intValue}"
+                text = "Balloons popped: ${balloonPoppingCount.intValue}",
+                fontSize = 16.sp,
+                modifier = Modifier
+                    .padding(vertical = 50.dp, horizontal = 50.dp)
             )
 
             val context = LocalContext.current
@@ -517,7 +481,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
                 modifier = Modifier
-                    .padding(vertical = 50.dp)
+                    .padding(vertical = 50.dp, horizontal = 50.dp)
             ) {
                 Text(
                     text = "Play Again",
@@ -532,7 +496,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
                 modifier = Modifier
-                    .padding(vertical = 50.dp)
+                    .padding(vertical = 50.dp, horizontal = 50.dp)
             ) {
                 Text (
                     text = "Return to home",
@@ -565,33 +529,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         session = null
         poseDetector.close()
     }
-
-    private fun worldToScreen(
-        worldPos: FloatArray, // [x, y, z, 1]
-        viewMatrix: FloatArray,
-        projMatrix: FloatArray,
-        screenWidth: Int,
-        screenHeight: Int
-    ): PointF? {
-        // Multiply: MVP = Projection * View * Model (Model is identity if worldPos is already world-space)
-        val mvpMatrix = FloatArray(16)
-        android.opengl.Matrix.multiplyMM(mvpMatrix, 0, projMatrix, 0, viewMatrix, 0)
-
-        val result = FloatArray(4)
-        android.opengl.Matrix.multiplyMV(result, 0, mvpMatrix, 0, worldPos, 0)
-
-        // Perspective divide
-        if (result[3] == 0f) return null
-        val ndcX = result[0] / result[3]
-        val ndcY = result[1] / result[3]
-
-        // Convert to screen coordinates
-        val screenX = (ndcX + 1f) / 2f * screenWidth
-        val screenY = (1f - ndcY) / 2f * screenHeight // Invert Y
-
-        return PointF(screenX, screenY)
-    }
-
 
     private fun requestCameraPermission() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
