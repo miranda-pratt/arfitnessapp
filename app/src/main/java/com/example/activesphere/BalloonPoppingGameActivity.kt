@@ -15,12 +15,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +34,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -443,67 +438,9 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     private fun GameFinish() {
         session?.close()
         session = null
-        DisplayGameOverScreen()
-    }
-
-    @Composable
-    private fun DisplayGameOverScreen() {
-        Column (
-            modifier = Modifier
-                .background(color = Color.White)
-                .fillMaxSize()
-                .zIndex(3f)
-                .padding(horizontal = 20.dp, vertical = 20.dp)
-        ) {
-            Text(
-                text = "Game Over!",
-                textAlign = TextAlign.Center,
-                color = Color.Red,
-                fontSize = 45.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding(horizontal = 20.dp, vertical = 20.dp)
-            )
-
-            Text(
-                text = "Balloons popped: ${balloonPoppingCount.intValue}",
-                fontSize = 16.sp,
-                modifier = Modifier
-                    .padding(vertical = 50.dp, horizontal = 50.dp)
-            )
-
-            val context = LocalContext.current
-
-            Button(
-                onClick = {
-                    val intent = Intent(context, BalloonPoppingGameActivity::class.java)
-                    context.startActivity(intent)
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
-                modifier = Modifier
-                    .padding(vertical = 50.dp, horizontal = 50.dp)
-            ) {
-                Text(
-                    text = "Play Again",
-                    color = Color.Black,
-                )
-            }
-
-            Button(
-                onClick = {
-                    val intent = Intent(context, HomeActivity::class.java)
-                    context.startActivity(intent)
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
-                modifier = Modifier
-                    .padding(vertical = 50.dp, horizontal = 50.dp)
-            ) {
-                Text (
-                    text = "Return to home",
-                    color = Color.Black,
-                )
-            }
-        }
+        val intent = Intent(LocalContext.current, GameOverActivity::class.java)
+        intent.putExtra("balloonPoppingCount", balloonPoppingCount.intValue)
+        startActivity(intent)
     }
 
     override fun onResume() {

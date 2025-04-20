@@ -70,7 +70,6 @@
 
         <activity android:name=".HealthAndSafetyActivity" />
         <activity android:name=".HomeActivity" />
-        <activity android:name=".ARGamesActivity" />
         <activity
             android:name=".ExerciseDataActivity"
             android:exported="true">
@@ -82,6 +81,7 @@
         </activity>
         <activity android:name=".AchievementActivity" />
         <activity android:name=".SettingsActivity" />
+        <activity android:name=".GameOverActivity" />
 
         <meta-data
             android:name="com.google.ar.core"
