@@ -2,7 +2,6 @@ package com.example.activesphere
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,7 +119,7 @@ class ExerciseDataActivity : ComponentActivity() {
                                         context.startActivity(
                                             Intent(Intent.ACTION_VIEW).apply {
                                                 setPackage("com.android.vending")
-                                                data = Uri.parse(uriString)
+                                                data = uriString.toUri()
                                                 putExtra("overlay", true)
                                                 putExtra("callerId", context.packageName)
                                             }
@@ -155,7 +155,7 @@ class ExerciseDataActivity : ComponentActivity() {
                     },
                     bottomBar = {
                         val navbar = Navbar(modifier = Modifier)
-                        navbar.Navbar()
+                        navbar.CreateNavbar()
                     }
                 )
             }
@@ -232,7 +232,7 @@ class ExerciseDataActivity : ComponentActivity() {
         if (data == null) {
             Text (text = "No data available")
         } else {
-            Text(text = data.toString() + " steps")
+            Text(text = "$data steps")
             if (data!!.toInt() >= 5000) {
                 val firebase = Firebase()
                 firebase.unlockAchievement("achievement2")
@@ -270,7 +270,7 @@ class ExerciseDataActivity : ComponentActivity() {
                 val firebase = Firebase()
                 firebase.unlockAchievement("achievement3")
             }
-            Text (text = String.format("%.2f", data?.inKilometers) + " km")
+            Text (text = String.format(Locale.current.platformLocale, "%.2f", data?.inKilometers) + " km")
         }
     }
 

@@ -1,6 +1,7 @@
 package com.example.activesphere
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.DistanceRecord
@@ -112,6 +113,7 @@ class HealthConnect (private val context: Context) {
             return response
         } catch (e: Exception) {
             // Run error handling here
+            Log.e("Error", "${e.message}. Error getting Health Connect data.")
         }
         return null
     }

@@ -27,6 +27,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -139,7 +141,7 @@ class SettingsActivity : ComponentActivity() {
                     },
                     bottomBar = {
                         val navbar = Navbar(modifier = Modifier)
-                        navbar.Navbar()
+                        navbar.CreateNavbar()
                     }
                 )
             }
@@ -166,8 +168,8 @@ class SettingsActivity : ComponentActivity() {
         // State variables to track the expanded state, clickable state, and last character index.
         var isExpanded by remember { mutableStateOf(false) }
         var clickable by remember { mutableStateOf(false) }
-        var lastCharIndex by remember { mutableStateOf(0) }
-        var angle by remember { mutableStateOf(0f) }
+        var lastCharIndex by remember { mutableIntStateOf(0) }
+        var angle by remember { mutableFloatStateOf(0f) }
 
         // Box composable containing the Text composable.
         Box(modifier = Modifier

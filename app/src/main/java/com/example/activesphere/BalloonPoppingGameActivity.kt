@@ -94,7 +94,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     private var isARAvailable by mutableStateOf(false)
     private lateinit var arCoreSessionHelper: ARHelper
-    private var ARStatus by mutableStateOf("")
+    private var arStatus by mutableStateOf("")
     private var session: Session? = null
     private var frameCount = 0
     private val frameInterval = 30
@@ -127,7 +127,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
         arCoreSessionHelper.exceptionCallback =
             { exception ->
-                ARStatus = when (exception) {
+                arStatus = when (exception) {
                     is UnavailableUserDeclinedInstallationException ->
                         "Please install Google Play Services for AR"
                     is UnavailableApkTooOldException -> "Please update ARCore"
@@ -153,9 +153,9 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 LaunchedEffect(Unit) {
                     if (session != null) {
                         isARAvailable = true
-                        ARStatus = "AR is available on this device"
+                        arStatus = "AR is available on this device"
                     } else {
-                        ARStatus = "Failed to create AR session"
+                        arStatus = "Failed to create AR session"
                     }
                 }
 
@@ -258,7 +258,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 }
                 else {
                     Text(
-                        text = ARStatus,
+                        text = arStatus,
                         color = Color.Red,
                         fontSize = 24.sp,
                         modifier = Modifier
@@ -410,7 +410,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 }
 
         } catch (e: NotYetAvailableException) {
-            Log.w("PoseDetection", "Frame not yet available")
+            Log.w("PoseDetection", "Warning: ${e.message}. Frame not yet available.")
             isProcessingFrame = false
         } catch (e: Exception) {
             Log.e("PoseDetection", "Exception: ${e.message}", e)
@@ -513,7 +513,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         try {
             session?.resume()
         } catch (e: CameraNotAvailableException) {
-            Log.e("AR", "Camera not available. Closing app.")
+            Log.e("AR", "Error ${e.message }. Camera not available, closing app.")
             finish()
         }
     }
@@ -540,12 +540,12 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         val hasCameraPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
         if (!hasCameraPermission) {
-            ARStatus = "Camera permission is required for AR.\n \nPlease go to settings -> Apps -> ActiveSphere -> Permissions to enable camera permission."
+            arStatus = "Camera permission is required for AR.\n \nPlease go to settings -> Apps -> ActiveSphere -> Permissions to enable camera permission."
         }
 
         ArCoreApk.getInstance().checkAvailabilityAsync(this) { availability ->
             isARAvailable = availability.isSupported
-            ARStatus = if (isARAvailable)
+            arStatus = if (isARAvailable)
             {
                 "AR is available on this device"
             }

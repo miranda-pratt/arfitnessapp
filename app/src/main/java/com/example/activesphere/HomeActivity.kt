@@ -88,7 +88,7 @@ class HomeActivity : ComponentActivity() {
                     },
                     bottomBar = {
                         val navbar = Navbar(modifier = Modifier)
-                        navbar.Navbar()
+                        navbar.CreateNavbar()
                     }
                 )
             }

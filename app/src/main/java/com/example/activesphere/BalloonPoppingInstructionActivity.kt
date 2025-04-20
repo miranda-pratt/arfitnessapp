@@ -74,7 +74,7 @@ class BalloonPoppingInstructionActivity : ComponentActivity() {
                     },
                     bottomBar = {
                         val navbar = Navbar(modifier = Modifier)
-                        navbar.Navbar()
+                        navbar.CreateNavbar()
                     }
                 )
             }

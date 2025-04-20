@@ -62,12 +62,12 @@ fun HealthAndSafetyScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                     .padding(horizontal = 20.dp, vertical = 15.dp)
         )
-        HealthAndSafetyButton(modifier = modifier)
+        HealthAndSafetyButton()
     }
 }
 
 @Composable
-fun HealthAndSafetyButton(modifier: Modifier, viewModel: TargetViewModel = hiltViewModel()) {
+fun HealthAndSafetyButton(viewModel: TargetViewModel = hiltViewModel()) {
     val context = LocalContext.current
     Button(
         onClick = {

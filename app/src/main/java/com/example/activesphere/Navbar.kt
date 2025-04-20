@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 class Navbar (val modifier: Modifier) {
 
     @Composable
-    fun Navbar() {
+    fun CreateNavbar() {
         val context = LocalContext.current
         BottomNavigation (
             backgroundColor = Color.White,
