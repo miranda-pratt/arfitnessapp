@@ -38,13 +38,7 @@
             android:theme="@style/Theme.AppCompat.NoActionBar"
             android:exported="false" />
         <activity
-            android:name=".DragonFightingActivity"
-            android:exported="false" />
-        <activity
-            android:name=".EnemyDodgingActivity"
-            android:exported="false" />
-        <activity
-            android:name=".BalloonPoppingActivity"
+            android:name=".BalloonPoppingInstructionActivity"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,7 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat.startActivity
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -44,6 +41,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import androidx.core.net.toUri
 
 enum class HealthConnectStatus {
     HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
@@ -385,7 +383,7 @@ class ExerciseDataActivity : ComponentActivity() {
         fun healthConnectSettings(context : Context) {
             val intent = Intent().apply {
                 action = "android.settings.APPLICATION_DETAILS_SETTINGS"
-                data = Uri.parse("package:com.google.android.apps.healthdata")
+                data = "package:com.google.android.apps.healthdata".toUri()
             }
             context.startActivity(intent)
         }

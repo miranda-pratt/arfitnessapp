@@ -52,7 +52,7 @@ class Navbar (val modifier: Modifier) {
                     ) },
                 selected = false,
                 onClick = {
-                    val intent = Intent(context, ARGamesActivity::class.java)
+                    val intent = Intent(context, BalloonPoppingInstructionActivity::class.java)
                     context.startActivity(intent)
                 }
             )

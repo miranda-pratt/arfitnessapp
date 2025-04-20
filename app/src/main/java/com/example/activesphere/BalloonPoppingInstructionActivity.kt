@@ -1,5 +1,6 @@
 package com.example.activesphere
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
-class EnemyDodgingActivity : ComponentActivity() {
+class BalloonPoppingInstructionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -39,36 +40,32 @@ class EnemyDodgingActivity : ComponentActivity() {
                         )
                         {
                             Text(
-                                text = "AR Enemy Dodging Game Instructions",
+                                text = "AR Balloon Popping Game Instructions",
                                 textAlign = TextAlign.Center,
                                 color = Color.Red,
                                 fontSize = 40.sp,
                                 lineHeight = 40.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
-                                    .padding(vertical = 20.dp, horizontal = 20.dp)
+                                    .padding(vertical = 10.dp, horizontal = 20.dp)
                             )
-                            Text(
-                                text = context.getString(R.string.enemy_dodging_game),
+                            Text (
+                                text = context.getString(R.string.balloon_popping_game),
                                 textAlign = TextAlign.Center,
                                 fontSize = 16.sp,
-                                modifier = Modifier
-                                    .padding(horizontal = 10.dp, vertical = 10.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
                             )
                             Button(
                                 onClick = {
-
+                                    val intent = Intent(context, BalloonPoppingGameActivity::class.java)
+                                    context.startActivity(intent)
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = colorResource(
-                                        R.color.Orange
-                                    )
-                                ),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
                                 modifier = Modifier
                                     .padding(vertical = 10.dp)
                                     .align(Alignment.CenterHorizontally)
                             ) {
-                                Text(
+                                Text (
                                     text = "Start Game",
                                     color = Color.Black,
                                 )

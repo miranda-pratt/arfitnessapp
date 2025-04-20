@@ -1,19 +1,14 @@
 package com.example.activesphere
 
 import android.app.Activity
-import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.ar.core.ArCoreApk
-import com.google.ar.core.CameraConfig
-import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
-import java.util.EnumSet
 
 class ARHelper (
-    val activity: Activity,
-    private val features: Set<Session.Feature> = setOf()
+    val activity: Activity
 ) : DefaultLifecycleObserver {
     private var installRequested = false
     var session: Session? = null
@@ -21,7 +16,7 @@ class ARHelper (
     private var beforeSessionResume: ((Session) -> Unit)? = null
     private val cameraPermissionHelper = CameraPermissionHelper()
 
-    public fun tryCreateSession(): Session? {
+    fun tryCreateSession(): Session? {
         // The app must have been given the CAMERA permission. If we don't have it yet, request it.
         if (!cameraPermissionHelper.hasCameraPermission(activity)) {
             cameraPermissionHelper.requestCameraPermission(activity)
@@ -42,15 +37,6 @@ class ARHelper (
             }
             // Create a session if Google Play Services for AR is installed and up to date.
             return Session(activity)
-//            val cameraConfigFilter = CameraConfigFilter(session)
-//            val availableConfigs = session?.getSupportedCameraConfigs(cameraConfigFilter)
-//
-//            if (availableConfigs != null) {
-//                for (config in availableConfigs) {
-//                    Log.d("ARCore", "Available CameraConfig: ${config.cameraId}, Facing: ${config.facingDirection}")
-//                }
-//            }
-//            return session
         } catch (e: Exception) {
             exceptionCallback?.invoke(e)
             return null
@@ -61,11 +47,11 @@ class ARHelper (
         val session = this.session ?: tryCreateSession() ?:return
         try {
             beforeSessionResume?.invoke(session)
-            session?.resume()
+            session.resume()
             this.session = session
         } catch (e: CameraNotAvailableException) {
             exceptionCallback?.invoke(e)
-            session?.close()
+            session.close()
         }
     }
 

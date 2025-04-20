@@ -148,127 +148,127 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
         poseDetector = PoseDetection.getClient(options)
 
-            setContent {
-                Surface {
-                    LaunchedEffect(Unit) {
-                        if (session != null) {
-                            isARAvailable = true
-                            ARStatus = "AR is available on this device"
-                        } else {
-                            ARStatus = "Failed to create AR session"
-                        }
-                    }
-
-                    if (isARAvailable) {
-                        val firebase = Firebase()
-                        firebase.unlockAchievement("achievement4")
-
-                        val engine = rememberEngine()
-                        val view = rememberView(engine)
-                        val renderer = rememberRenderer(engine)
-                        val scene = rememberScene(engine)
-                        val modelLoader = rememberModelLoader(engine)
-                        val materialLoader = rememberMaterialLoader(engine)
-                        val environmentLoader = rememberEnvironmentLoader(engine)
-                        val collisionSystem = rememberCollisionSystem(view)
-
-                        ARScene(
-                            sessionCameraConfig = {
-                                arSession: Session -> getCameraConfig(arSession)
-                                ?: throw CameraNotAvailableException()
-                            },
-
-                            sessionConfiguration = { arSession : Session, config : Config ->
-                                config.depthMode = Config.DepthMode.DISABLED
-                                config.lightEstimationMode = Config.LightEstimationMode.ENVIRONMENTAL_HDR
-                            },
-
-                            modifier = Modifier
-                                .fillMaxSize(),
-                            engine = engine,
-                            view = view,
-                            renderer = renderer,
-                            scene = scene,
-                            modelLoader = modelLoader,
-                            materialLoader = materialLoader,
-                            environmentLoader = environmentLoader,
-                            collisionSystem = collisionSystem,
-                            isOpaque = true,
-
-                            mainLightNode = rememberMainLightNode(engine) {
-                                LightNode(
-                                    engine = engine,
-                                    type = LightManager.Type.SPOT,
-                                    apply = {
-                                        color(SceneView.DEFAULT_MAIN_LIGHT_COLOR)
-                                        falloff(1000f)
-                                        intensity(48_000_0.0f)
-                                        direction(0f, 0f, -3f)
-                                        position(0f, 0f, -3f)
-                                    })
-                            },
-
-                            cameraNode = rememberARCameraNode(engine),
-                            childNodes = childNodes.values.toList(),
-
-                            environment = environmentLoader.createEnvironment(
-                                indirectLight = IndirectLight.Builder()
-                                    .intensity(100000f)
-                                    .build(engine)
-                            ),
-
-                            onSessionUpdated = { _, frame ->
-                                if (!hasSpawnedBalloons && frame.camera.trackingState == TrackingState.TRACKING) {
-                                    hasSpawnedBalloons = true
-                                    spawnBalloons(modelLoader, frame.camera.pose)
-                                }
-                                detectPoseOnCameraFrame(frame, poseDetector, view)
-                            }
-                        )
-                        if (!isRunning) {
-                            GameFinish()
-                        }
-                        Row (
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ){
-                            Box (
-                                modifier = Modifier
-                                    .background(color = colorResource(R.color.Orange))
-                                    .padding(horizontal = 25.dp, vertical = 35.dp)
-                                    .alpha(1f)
-                                    .zIndex(2f)
-                            ) {
-                                Text (
-                                    text = "Balloons Popped: ${balloonPoppingCount.intValue}",
-                                    fontSize = 16.sp
-                                )
-                            }
-
-                            Box (
-                                modifier = Modifier
-                                    .background(color = colorResource(R.color.Orange))
-                                    .padding(25.dp)
-                                    .alpha(1f)
-                                    .zIndex(2f)
-                            ) {
-                                CountdownTimer()
-                            }
-                        }
-
-                    }
-                    else {
-                        Text(
-                            text = ARStatus,
-                            color = Color.Red,
-                            fontSize = 24.sp,
-                            modifier = Modifier
-                                .zIndex(-1f)
-                                .padding(vertical = 50.dp, horizontal = 20.dp)
-                                .fillMaxSize()
-                        )
+        setContent {
+            Surface {
+                LaunchedEffect(Unit) {
+                    if (session != null) {
+                        isARAvailable = true
+                        ARStatus = "AR is available on this device"
+                    } else {
+                        ARStatus = "Failed to create AR session"
                     }
                 }
+
+                if (isARAvailable) {
+                    val firebase = Firebase()
+                    firebase.unlockAchievement("achievement4")
+
+                    val engine = rememberEngine()
+                    val view = rememberView(engine)
+                    val renderer = rememberRenderer(engine)
+                    val scene = rememberScene(engine)
+                    val modelLoader = rememberModelLoader(engine)
+                    val materialLoader = rememberMaterialLoader(engine)
+                    val environmentLoader = rememberEnvironmentLoader(engine)
+                    val collisionSystem = rememberCollisionSystem(view)
+
+                    ARScene(
+                        sessionCameraConfig = {
+                            arSession: Session -> getCameraConfig(arSession)
+                            ?: throw CameraNotAvailableException()
+                        },
+
+                        sessionConfiguration = { _, config : Config ->
+                            config.depthMode = Config.DepthMode.DISABLED
+                            config.lightEstimationMode = Config.LightEstimationMode.ENVIRONMENTAL_HDR
+                        },
+
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        engine = engine,
+                        view = view,
+                        renderer = renderer,
+                        scene = scene,
+                        modelLoader = modelLoader,
+                        materialLoader = materialLoader,
+                        environmentLoader = environmentLoader,
+                        collisionSystem = collisionSystem,
+                        isOpaque = true,
+
+                        mainLightNode = rememberMainLightNode(engine) {
+                            LightNode(
+                                engine = engine,
+                                type = LightManager.Type.SPOT,
+                                apply = {
+                                    color(SceneView.DEFAULT_MAIN_LIGHT_COLOR)
+                                    falloff(1000f)
+                                    intensity(48_000_0.0f)
+                                    direction(0f, 0f, -3f)
+                                    position(0f, 0f, -3f)
+                                })
+                        },
+
+                        cameraNode = rememberARCameraNode(engine),
+                        childNodes = childNodes.values.toList(),
+
+                        environment = environmentLoader.createEnvironment(
+                            indirectLight = IndirectLight.Builder()
+                                .intensity(100000f)
+                                .build(engine)
+                        ),
+
+                        onSessionUpdated = { _, frame ->
+                            if (!hasSpawnedBalloons && frame.camera.trackingState == TrackingState.TRACKING) {
+                                hasSpawnedBalloons = true
+                                spawnBalloons(modelLoader, frame.camera.pose)
+                            }
+                            detectPoseOnCameraFrame(frame, poseDetector, view)
+                        }
+                    )
+                    if (!isRunning) {
+                        GameFinish()
+                    }
+                    Row (
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ){
+                        Box (
+                            modifier = Modifier
+                                .background(color = colorResource(R.color.Orange))
+                                .padding(horizontal = 25.dp, vertical = 35.dp)
+                                .alpha(1f)
+                                .zIndex(2f)
+                        ) {
+                            Text (
+                                text = "Balloons Popped: ${balloonPoppingCount.intValue}",
+                                fontSize = 16.sp
+                            )
+                        }
+
+                        Box (
+                            modifier = Modifier
+                                .background(color = colorResource(R.color.Orange))
+                                .padding(25.dp)
+                                .alpha(1f)
+                                .zIndex(2f)
+                        ) {
+                            CountdownTimer()
+                        }
+                    }
+
+                }
+                else {
+                    Text(
+                        text = ARStatus,
+                        color = Color.Red,
+                        fontSize = 24.sp,
+                        modifier = Modifier
+                            .zIndex(-1f)
+                            .padding(vertical = 50.dp, horizontal = 20.dp)
+                            .fillMaxSize()
+                    )
+                }
             }
+        }
     }
 
     private fun getCameraConfig(session : Session) : CameraConfig?

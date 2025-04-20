@@ -1,7 +1,6 @@
 package com.example.activesphere
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -35,9 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.getString
 import com.example.activesphere.ui.theme.ActiveSphereTheme
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 private var achievement1: Achievement? = null
 private var achievement2: Achievement? = null
@@ -70,7 +66,6 @@ class AchievementActivity : ComponentActivity() {
 
                                 achievementsByUnlockStatus = achievementsMap
 
-
                                 for (key in achievementsByUnlockStatus.keys){
                                     println("Achievement" + key + " : " + achievementsByUnlockStatus[key])
                                 }
@@ -80,7 +75,6 @@ class AchievementActivity : ComponentActivity() {
                             if (!loading)
                             {
                                 InitialiseAchievements()
-
                                 AchievementScreen()
                             }
                         }
@@ -215,7 +209,6 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
             achievement2?.let { Text (text = it.getDescription()) }
         }
     }
-
 
     Row (
         modifier = Modifier

@@ -115,20 +115,6 @@
     \n \n
     Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
     </string>
-    <string name="enemy_dodging_game">
-    In this game, AR is used to overlay game elements over your real-world environment. This uses your phone\'s camera. If the game doesn\'t work, please enable the camera permission for the app.
-    \n \n
-    The game works by displaying enemies on the screen. The aim is to get as many points as possible, whilst avoiding enemies that when hit deduct points.
-    \n \n
-    Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
-    </string>
-    <string name="dragon_fighting_game">
-    In this game, AR is used to overlay game elements over your real-world environment. This uses your phone\'s camera. If the game doesn\'t work, please enable the camera permission for the app.
-    \n \n
-    The game works by displaying an imaginary dragon on the screen. The aim is to punch the dragon as much as you can to earn as many points as possible.
-    \n \n
-    Please stay aware of your surroundings whilst playing the game. Take a moment to make sure there are no obstacles around you before you start playing.
-    </string>
     <string name = "about_the_app">
         This app was developed for the final-year project for my computer science degree. The app is part of the study to assess if augmented reality (AR) and gamification could improve user sentiment of physical activity.
         \n \n
@@ -143,7 +129,7 @@
         Health Connect data and permissions can be managed through the Health Connect app.
     </string>
     <string name = "acknowledgements">
-        This app would not be possible without icons from Flaticons. Thank you very much to the designers who developed these amazing icons. Here are the icons used in this app:
+        This app would not be possible without icons from Flaticons and the 3D balloon model from Sketchfab. Thank you very much to the designers who developed these amazing icons and models. Here are the icons and models used in this app:
         \n \n
         Home icon made by Freepik from www.flaticon.com \n
         AR Games icon made by riajulislam from www.flaticon.com \n
@@ -151,9 +137,8 @@
         Trophy icon made by Freepik from www.flaticon.com \n
         Settings icon made by pixel-perfect from www.flaticon.com \n
         Balloon icon made by Stockio from www.flaticon.com \n
-        Ghost icon made by Freepik from www.flaticon.com \n
-        Dragon icon made by egorpolyakov from www.flaticon.com \n
         Dropdown icon made by th studio  from www.flaticon.com \n
+        3D balloon model: "CC0 - Balloon" (https://skfb.ly/oUTFo) by plaggy is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
     </string>
     <string name = "achievement1Name">
         Launcher

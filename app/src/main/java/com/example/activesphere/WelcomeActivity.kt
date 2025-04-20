@@ -8,7 +8,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,32 +19,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.Companion.Yellow
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role.Companion.Button
-import androidx.compose.ui.semantics.Role.Companion.Image
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.activesphere.ui.theme.WelcomeTheme
 
 class WelcomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            WelcomeTheme {
-            }
         }
     }
 }
 
 @Composable
-fun WelcomeScreen(modifier: Modifier = Modifier)
+fun WelcomeScreen()
 {
     Column(
         modifier = Modifier
@@ -76,12 +68,12 @@ fun WelcomeScreen(modifier: Modifier = Modifier)
             fontWeight = FontWeight.Bold
         )
 
-        GetStartedButton(modifier)
+        GetStartedButton()
     }
 }
 
 @Composable
-fun GetStartedButton(modifier: Modifier) {
+fun GetStartedButton() {
     val context = LocalContext.current
     Button(
         onClick = {

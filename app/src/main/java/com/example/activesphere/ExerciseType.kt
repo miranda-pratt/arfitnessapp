@@ -71,5 +71,4 @@ class ExerciseType {
         }
         return result
     }
-
 }

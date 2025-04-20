@@ -11,5 +11,4 @@ class ExerciseData(startTime: Instant, endTime: Instant) {
     {
         return Duration.between(startTime, endTime)
     }
-
 }

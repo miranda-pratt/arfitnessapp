@@ -1,8 +1,6 @@
 package com.example.activesphere
 
 import android.content.Intent
-import android.content.Intent.getIntent
-import android.content.Intent.parseUri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,10 +13,8 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -38,7 +34,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.example.activesphere.ui.theme.ActiveSphereTheme
-import com.google.android.material.internal.ContextUtils.getActivity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -46,7 +41,7 @@ import javax.inject.Inject
 class TargetViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    val displaySettingsPage = savedStateHandle.get<Boolean>("displaySettingsPage") ?: false
+    val displaySettingsPage = savedStateHandle.get<Boolean>("displaySettingsPage") == true
 }
 
 class PrivacyActivity : ComponentActivity() {
@@ -62,7 +57,7 @@ class PrivacyActivity : ComponentActivity() {
 }
 
 @Composable
-fun PrivacyScreen(modifier: Modifier = Modifier) {
+fun PrivacyScreen() {
     val context = LocalContext.current
     Column(
         modifier = Modifier
@@ -88,12 +83,12 @@ fun PrivacyScreen(modifier: Modifier = Modifier) {
         Text (
             text = context.getString(R.string.privacy_policy_2)
         )
-        PrivacyButton(modifier = modifier)
+        PrivacyButton()
     }
 }
 
 @Composable
-fun PrivacyButton(modifier: Modifier, viewModel: TargetViewModel = hiltViewModel()) {
+fun PrivacyButton(viewModel: TargetViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val displaySettingsPage = viewModel.displaySettingsPage
 

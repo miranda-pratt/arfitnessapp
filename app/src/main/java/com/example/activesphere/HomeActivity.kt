@@ -1,30 +1,21 @@
 package com.example.activesphere
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,17 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -58,16 +44,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.getString
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.StepsRecord
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.lifecycle.lifecycleScope
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 import kotlinx.coroutines.launch
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 
 private var healthConnectEnumStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
 private var hasPermissions by mutableStateOf(false)
@@ -78,7 +60,6 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-
             val context = LocalContext.current
             val healthConnect = HealthConnect(context)
             val healthConnectStatus by remember { mutableStateOf(healthConnect.isHealthConnectAvailable()) }
@@ -103,7 +84,6 @@ class HomeActivity : ComponentActivity() {
                                 .padding(padding)
                         ) {
                             HomeScreen(healthConnect)
-
                         }
                     },
                     bottomBar = {
@@ -134,7 +114,7 @@ class HomeActivity : ComponentActivity() {
     }
 
     @Composable
-    fun HomeScreen(healthConnect: HealthConnect, modifier: Modifier = Modifier) {
+    fun HomeScreen(healthConnect: HealthConnect) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -245,8 +225,7 @@ class HomeActivity : ComponentActivity() {
             )
         )
         {
-            LazyRow(
-            ) {
+            LazyRow {
                 items(stepsSortedMap.entries.toList()) { item ->
                     Box(
                         modifier = Modifier
@@ -310,6 +289,5 @@ class HomeActivity : ComponentActivity() {
                     )
                 }
         )
-
     }
 }
