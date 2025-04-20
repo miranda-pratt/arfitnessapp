@@ -1,7 +1,7 @@
-package com.example.activesphere
+package com.example.activesphere.ar
 
 import android.Manifest
-import android.content.ContentValues.TAG
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.Image
@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
+import com.example.activesphere.R
+import com.example.activesphere.achievements.Firebase
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
 import com.google.android.filament.View
@@ -60,12 +62,12 @@ import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.PoseDetector
 import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.accurate.AccuratePoseDetectorOptions
+import dev.romainguy.kotlin.math.Float3
 import io.github.sceneview.SceneView
 import io.github.sceneview.ar.ARScene
 import io.github.sceneview.ar.rememberARCameraNode
 import io.github.sceneview.loaders.ModelLoader
 import io.github.sceneview.managers.color
-import io.github.sceneview.math.Position
 import io.github.sceneview.node.LightNode
 import io.github.sceneview.node.ModelNode
 import io.github.sceneview.node.Node
@@ -131,11 +133,12 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     is CameraNotAvailableException -> "Camera not available. Try restarting the app."
                     else -> "Failed to create AR session: $exception"
                 }
-                Log.e(TAG, "ARCore threw an exception", exception)
+                Log.e(ContentValues.TAG, "ARCore threw an exception", exception)
             }
 
         this.session = arCoreSessionHelper.tryCreateSession()
-        if (session != null) {Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show() }
+        if (session != null) {
+            Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show() }
 
         val options = AccuratePoseDetectorOptions.Builder()
             .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
@@ -168,17 +171,18 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     val collisionSystem = rememberCollisionSystem(view)
 
                     ARScene(
-                        sessionCameraConfig = {
-                            arSession: Session -> getCameraConfig(arSession)
-                            ?: throw CameraNotAvailableException()
+                        sessionCameraConfig = { arSession: Session ->
+                            getCameraConfig(arSession)
+                                ?: throw CameraNotAvailableException()
                         },
 
-                        sessionConfiguration = { _, config : Config ->
+                        sessionConfiguration = { _, config: Config ->
                             config.depthMode = Config.DepthMode.DISABLED
-                            config.lightEstimationMode = Config.LightEstimationMode.ENVIRONMENTAL_HDR
+                            config.lightEstimationMode =
+                                Config.LightEstimationMode.ENVIRONMENTAL_HDR
                         },
 
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .fillMaxSize(),
                         engine = engine,
                         view = view,
@@ -195,7 +199,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                 engine = engine,
                                 type = LightManager.Type.SPOT,
                                 apply = {
-                                    color(SceneView.DEFAULT_MAIN_LIGHT_COLOR)
+                                    color(SceneView.Companion.DEFAULT_MAIN_LIGHT_COLOR)
                                     falloff(1000f)
                                     intensity(48_000_0.0f)
                                     direction(0f, 0f, -3f)
@@ -223,24 +227,24 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     if (!isRunning) {
                         GameFinish()
                     }
-                    Row (
+                    Row(
                         horizontalArrangement = Arrangement.SpaceEvenly
-                    ){
-                        Box (
-                            modifier = Modifier
+                    ) {
+                        Box(
+                            modifier = Modifier.Companion
                                 .background(color = colorResource(R.color.Orange))
                                 .padding(horizontal = 25.dp, vertical = 35.dp)
                                 .alpha(1f)
                                 .zIndex(2f)
                         ) {
-                            Text (
+                            Text(
                                 text = "Balloons Popped: ${balloonPoppingCount.intValue}",
                                 fontSize = 16.sp
                             )
                         }
 
-                        Box (
-                            modifier = Modifier
+                        Box(
+                            modifier = Modifier.Companion
                                 .background(color = colorResource(R.color.Orange))
                                 .padding(25.dp)
                                 .alpha(1f)
@@ -250,13 +254,12 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         }
                     }
 
-                }
-                else {
+                } else {
                     Text(
                         text = arStatus,
-                        color = Color.Red,
+                        color = Color.Companion.Red,
                         fontSize = 24.sp,
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .zIndex(-1f)
                             .padding(vertical = 50.dp, horizontal = 20.dp)
                             .fillMaxSize()
@@ -302,8 +305,8 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     val forward = floatArrayOf(0f, 0f, -1.0f)  // 1m forward in camera space
                     val newPose = pose.compose(Pose.makeTranslation(forward))
 
-                    val x = newPose.tx() + Random.nextFloat() * 0.6f - 0.1f
-                    val y = newPose.ty() + 0.2f + Random.nextFloat() * 0.4f
+                    val x = newPose.tx() + Random.Default.nextFloat() * 0.6f - 0.1f
+                    val y = newPose.ty() + 0.2f + Random.Default.nextFloat() * 0.4f
                     val z = newPose.tz()
 
                     val coordinate = BalloonCoordinates(balloonsAdded, x, y)
@@ -312,7 +315,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     val newNode = ModelNode(
                         modelInstance = modelInstance,
                         scaleToUnits = 0.05f,
-                        centerOrigin = Position(x, y, z)
+                        centerOrigin = Float3(x, y, z)
                     )
 
                     Log.d("Balloon", "Spawned balloon at x=$x y=$y z=$z")
@@ -366,7 +369,8 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     val poppedBalloons = mutableListOf<BalloonCoordinates>()
 
                     for (balloon in balloonCoordinates) {
-                        val position = Position(balloon.getXCoordinate(), balloon.getYCoordinate(), -1f)
+                        val position =
+                            Float3(balloon.getXCoordinate(), balloon.getYCoordinate(), -1f)
                         val screenPos = view.worldToScreen(position)
                         if (screenPos != null) {
                             for (posePoint in poseList) {
@@ -428,7 +432,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
             }
         }
 
-        Text (
+        Text(
             text = "Time remaining: ${timeLeft / 1000} seconds",
             fontSize = 16.sp
         )

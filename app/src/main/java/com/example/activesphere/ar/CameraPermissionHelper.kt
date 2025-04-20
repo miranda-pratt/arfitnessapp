@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.ar
 
 import android.Manifest
 import android.app.Activity

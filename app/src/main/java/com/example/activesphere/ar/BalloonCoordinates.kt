@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.ar
 
 class BalloonCoordinates(balloonNumber: Int, x: Float, y: Float) {
 

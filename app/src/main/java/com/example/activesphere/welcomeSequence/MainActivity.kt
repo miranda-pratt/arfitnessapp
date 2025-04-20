@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.welcomeSequence
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.healthConnect
 
 import java.time.Duration
 import java.time.Instant

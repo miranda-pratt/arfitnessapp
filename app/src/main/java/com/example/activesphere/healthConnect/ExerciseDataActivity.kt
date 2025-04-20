@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.healthConnect
 
 import android.content.Context
 import android.content.Intent
@@ -42,6 +42,10 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import androidx.core.net.toUri
+import com.example.activesphere.R
+import com.example.activesphere.Utils
+import com.example.activesphere.achievements.Firebase
+import com.example.activesphere.ui.Navbar
 
 enum class HealthConnectStatus {
     HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
@@ -381,10 +385,9 @@ class ExerciseDataActivity : ComponentActivity() {
 
     companion object {
         fun healthConnectSettings(context : Context) {
-            val intent = Intent().apply {
-                action = "android.settings.APPLICATION_DETAILS_SETTINGS"
-                data = "package:com.google.android.apps.healthdata".toUri()
-            }
+            val intent = Intent()
+            intent.action = "android.settings.APPLICATION_DETAILS_SETTINGS"
+            intent.data = "package:com.google.android.apps.healthdata".toUri()
             context.startActivity(intent)
         }
     }

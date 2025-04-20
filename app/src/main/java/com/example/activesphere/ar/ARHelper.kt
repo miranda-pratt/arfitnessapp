@@ -1,8 +1,9 @@
-package com.example.activesphere
+package com.example.activesphere.ar
 
 import android.app.Activity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import com.example.activesphere.ar.CameraPermissionHelper
 import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException

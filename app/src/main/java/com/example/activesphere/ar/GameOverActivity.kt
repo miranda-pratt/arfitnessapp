@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.ar
 
 import android.content.Intent
 import android.os.Bundle
@@ -26,6 +26,9 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.example.activesphere.healthConnect.HomeActivity
+import com.example.activesphere.ui.Navbar
+import com.example.activesphere.R
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

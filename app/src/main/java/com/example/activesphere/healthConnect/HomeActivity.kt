@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.healthConnect
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -41,21 +41,23 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat.getString
+import androidx.core.content.ContextCompat
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.StepsRecord
 import androidx.lifecycle.lifecycleScope
+import com.example.activesphere.R
+import com.example.activesphere.ui.Navbar
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-private var healthConnectEnumStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
-private var hasPermissions by mutableStateOf(false)
-private var exerciseData = ExerciseDataActivity()
-
 class HomeActivity : ComponentActivity() {
+    var healthConnectEnumStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
+    var exerciseData = ExerciseDataActivity()
+    var hasPermissions = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -70,24 +72,27 @@ class HomeActivity : ComponentActivity() {
 
             LaunchedEffect(healthConnectStatus) {
                 if (healthConnectEnumStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
-                    exerciseData.getPermissions(context, healthConnect) { granted ->
+                    exerciseData.getPermissions(
+                        context,
+                        healthConnect
+                    ) { granted ->
                         hasPermissions = granted
                     }
                 }
             }
 
             ActiveSphereTheme {
-                Scaffold (
+                Scaffold(
                     content = { padding ->
-                        Column (
-                            modifier = Modifier
+                        Column(
+                            modifier = Modifier.Companion
                                 .padding(padding)
                         ) {
                             HomeScreen(healthConnect)
                         }
                     },
                     bottomBar = {
-                        val navbar = Navbar(modifier = Modifier)
+                        val navbar = Navbar(modifier = Modifier.Companion)
                         navbar.CreateNavbar()
                     }
                 )
@@ -116,60 +121,65 @@ class HomeActivity : ComponentActivity() {
     @Composable
     fun HomeScreen(healthConnect: HealthConnect) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.Companion
                 .fillMaxSize()
                 .padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.Companion.CenterHorizontally
         )
         {
             Text(
                 text = "Home",
-                textAlign = TextAlign.Center,
-                color = Color.Red,
+                textAlign = TextAlign.Companion.Center,
+                color = Color.Companion.Red,
                 fontSize = 45.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
+                fontWeight = FontWeight.Companion.Bold,
+                modifier = Modifier.Companion
                     .padding(horizontal = 20.dp, vertical = 20.dp)
             )
 
             Text(
-                text = getString(LocalContext.current, R.string.welcomeToTheAppTitle),
+                text = ContextCompat.getString(LocalContext.current, R.string.welcomeToTheAppTitle),
                 fontSize = 24.sp,
-                textDecoration = TextDecoration.Underline,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
+                textDecoration = TextDecoration.Companion.Underline,
+                textAlign = TextAlign.Companion.Center,
+                modifier = Modifier.Companion
                     .padding(bottom = 20.dp)
             )
 
             Text(
-                text = getString(LocalContext.current, R.string.welcomeToTheApp),
-                textAlign = TextAlign.Center,
+                text = ContextCompat.getString(LocalContext.current, R.string.welcomeToTheApp),
+                textAlign = TextAlign.Companion.Center,
             )
 
             Spacer(
-                modifier = Modifier
+                modifier = Modifier.Companion
                     .height(50.dp)
             )
 
-            Text (
-                text = getString(LocalContext.current, R.string.stepsGraphTitle),
+            Text(
+                text = ContextCompat.getString(LocalContext.current, R.string.stepsGraphTitle),
                 fontSize = 24.sp,
-                textDecoration = TextDecoration.Underline,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
+                textDecoration = TextDecoration.Companion.Underline,
+                textAlign = TextAlign.Companion.Center,
+                modifier = Modifier.Companion
                     .padding(bottom = 20.dp)
             )
 
             if (healthConnectEnumStatus == HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE || !hasPermissions) {
-                Text (
-                    text = getString(LocalContext.current, R.string.unableToDisplayHealthConnectData),
-                    textAlign = TextAlign.Center,
+                Text(
+                    text = ContextCompat.getString(
+                        LocalContext.current,
+                        R.string.unableToDisplayHealthConnectData
+                    ),
+                    textAlign = TextAlign.Companion.Center,
                 )
-            }
-            else {
+            } else {
                 var data by remember { mutableStateOf<List<AggregationResultGroupedByPeriod>?>(null) }
                 LaunchedEffect(Unit) {
-                    data = healthConnect.aggregateStepsIntoDays(LocalDateTime.now().minusDays(7), LocalDateTime.now())
+                    data = healthConnect.aggregateStepsIntoDays(
+                        LocalDateTime.now().minusDays(7),
+                        LocalDateTime.now()
+                    )
                 }
                 PlotBarChart(stepsData = data)
             }
@@ -190,7 +200,7 @@ class HomeActivity : ComponentActivity() {
 
         for (result in stepsData) {
             val date = result.startTime.atZone(ZoneId.systemDefault()).toLocalDate()
-            val steps = result.result[StepsRecord.COUNT_TOTAL] ?: 0L
+            val steps = result.result[StepsRecord.Companion.COUNT_TOTAL] ?: 0L
             stepsMap[date] = steps.toInt()
         }
 
@@ -204,7 +214,7 @@ class HomeActivity : ComponentActivity() {
 
         Column(
             modifier = modifier.then(
-                Modifier
+                Modifier.Companion
                     .height(maxHeight + 30.dp)
                     .drawBehind {
                         // draw X-Axis
@@ -228,29 +238,29 @@ class HomeActivity : ComponentActivity() {
             LazyRow {
                 items(stepsSortedMap.entries.toList()) { item ->
                     Box(
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .height(maxHeight + 30.dp) // make sure Box fills the full height
                             .padding(horizontal = 2.dp, vertical = 2.dp),
-                        contentAlignment = Alignment.BottomCenter
+                        contentAlignment = Alignment.Companion.BottomCenter
                     ) {
                         Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                            horizontalAlignment = Alignment.Companion.CenterHorizontally,
                             verticalArrangement = Arrangement.Bottom,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart) // anchor to bottom
+                            modifier = Modifier.Companion
+                                .align(Alignment.Companion.BottomStart) // anchor to bottom
                                 .offset(y = 20.dp)
                         ) {
                             Bar(
                                 value = item.value,
-                                color = Color.Red,
+                                color = Color.Companion.Red,
                                 maxHeight = maxHeight,
                                 maxSteps = maxSteps
                             )
                             Text(
                                 text = item.key.toString().takeLast(5),
                                 fontSize = 10.sp,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
+                                textAlign = TextAlign.Companion.Center,
+                                modifier = Modifier.Companion
                                     .offset(y = 20.dp)
                             )
                         }
@@ -275,7 +285,7 @@ class HomeActivity : ComponentActivity() {
         )
 
         Spacer(
-            modifier = Modifier
+            modifier = Modifier.Companion
                 .padding(horizontal = 5.dp)
                 .height(itemHeight.dp)
                 .width(30.dp)

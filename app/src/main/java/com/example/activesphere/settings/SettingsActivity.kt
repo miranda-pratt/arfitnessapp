@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.settings
 
 import android.content.Intent
 import android.os.Bundle
@@ -49,7 +49,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.activesphere.ExerciseDataActivity.Companion.healthConnectSettings
+import com.example.activesphere.healthConnect.ExerciseDataActivity.Companion.healthConnectSettings
+import com.example.activesphere.welcomeSequence.HealthAndSafetyActivity
+import com.example.activesphere.ui.Navbar
+import com.example.activesphere.welcomeSequence.PrivacyActivity
+import com.example.activesphere.R
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 const val DEFAULT_MINIMUM_TEXT_LINE = 4
@@ -84,7 +88,8 @@ class SettingsActivity : ComponentActivity() {
                             Button(
                                 modifier = Modifier
                                     .padding(vertical = 10.dp, horizontal = 5.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(
+                                    R.color.Orange)),
                                 onClick = {
                                     healthConnectSettings(context)
                                 }) {
@@ -97,7 +102,8 @@ class SettingsActivity : ComponentActivity() {
                             Button(
                                 modifier = Modifier
                                     .padding(vertical = 10.dp, horizontal = 5.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(
+                                    R.color.Orange)),
                                 onClick = {
                                     val intent = Intent(context, PrivacyActivity::class.java)
                                     intent.putExtra("displaySettingsPage",true)
@@ -112,7 +118,8 @@ class SettingsActivity : ComponentActivity() {
                             Button(
                                 modifier = Modifier
                                     .padding(vertical = 10.dp, horizontal = 5.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(
+                                    R.color.Orange)),
                                 onClick = {
                                     val intent = Intent(context, HealthAndSafetyActivity::class.java)
                                     intent.putExtra("displaySettingsPage",true)

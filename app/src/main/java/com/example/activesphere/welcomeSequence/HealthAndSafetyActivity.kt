@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.welcomeSequence
 
 import android.content.Intent
 import android.os.Bundle
@@ -23,6 +23,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.activesphere.healthConnect.HomeActivity
+import com.example.activesphere.R
+import com.example.activesphere.settings.SettingsActivity
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 class HealthAndSafetyActivity : ComponentActivity() {

@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.achievements
 
 class Achievement (imageId: Int, altText: String, title: String, description: String, achieved: Boolean) {
     private var imageId: Int = 0

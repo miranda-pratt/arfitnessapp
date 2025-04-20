@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.ui
 
 import android.content.Intent
 import androidx.compose.foundation.layout.height
@@ -14,87 +14,98 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.activesphere.healthConnect.ExerciseDataActivity
+import com.example.activesphere.healthConnect.HomeActivity
+import com.example.activesphere.R
+import com.example.activesphere.achievements.AchievementActivity
+import com.example.activesphere.ar.BalloonPoppingInstructionActivity
+import com.example.activesphere.settings.SettingsActivity
 
 class Navbar (val modifier: Modifier) {
 
     @Composable
     fun CreateNavbar() {
         val context = LocalContext.current
-        BottomNavigation (
-            backgroundColor = Color.White,
+        BottomNavigation(
+            backgroundColor = Color.Companion.White,
             contentColor = colorResource(R.color.Orange),
-            modifier = Modifier
+            modifier = Modifier.Companion
                 .offset(y = (-50).dp)
         ) {
-            BottomNavigationItem (
+            BottomNavigationItem(
                 icon = {
-                    Icon (
+                    Icon(
                         painter = painterResource(id = R.drawable.home),
                         contentDescription = "Home",
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .height(30.dp)
                             .width(30.dp)
-                    ) },
+                    )
+                },
                 selected = false,
                 onClick = {
                     val intent = Intent(context, HomeActivity::class.java)
                     context.startActivity(intent)
                 }
             )
-            BottomNavigationItem (
+            BottomNavigationItem(
                 icon = {
-                    Icon (
+                    Icon(
                         painter = painterResource(id = R.drawable.ar),
                         contentDescription = "AR Fitness Games",
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .height(30.dp)
                             .width(30.dp)
-                    ) },
+                    )
+                },
                 selected = false,
                 onClick = {
                     val intent = Intent(context, BalloonPoppingInstructionActivity::class.java)
                     context.startActivity(intent)
                 }
             )
-            BottomNavigationItem (
+            BottomNavigationItem(
                 icon = {
-                    Icon (
+                    Icon(
                         painter = painterResource(id = R.drawable.run),
                         contentDescription = "Exercise Data",
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .height(30.dp)
                             .width(30.dp)
-                    ) },
+                    )
+                },
                 selected = false,
                 onClick = {
                     val intent = Intent(context, ExerciseDataActivity::class.java)
                     context.startActivity(intent)
                 }
             )
-            BottomNavigationItem (
+            BottomNavigationItem(
                 icon = {
-                    Icon (
+                    Icon(
                         painter = painterResource(id = R.drawable.trophy),
                         contentDescription = "Achievements",
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .height(30.dp)
                             .width(30.dp)
-                    ) },
+                    )
+                },
                 selected = false,
                 onClick = {
                     val intent = Intent(context, AchievementActivity::class.java)
                     context.startActivity(intent)
                 }
             )
-            BottomNavigationItem (
+            BottomNavigationItem(
                 icon = {
-                    Icon (
+                    Icon(
                         painter = painterResource(id = R.drawable.settings),
                         contentDescription = "Settings",
-                        modifier = Modifier
+                        modifier = Modifier.Companion
                             .height(30.dp)
                             .width(30.dp)
-                    ) },
+                    )
+                },
                 selected = false,
                 onClick = {
                     val intent = Intent(context, SettingsActivity::class.java)

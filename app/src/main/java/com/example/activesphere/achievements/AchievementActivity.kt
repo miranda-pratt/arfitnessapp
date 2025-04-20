@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.achievements
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -33,6 +33,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat.getString
+import com.example.activesphere.achievements.Firebase
+import com.example.activesphere.ui.Navbar
+import com.example.activesphere.R
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 private var achievement1: Achievement? = null
@@ -96,60 +99,60 @@ fun InitialiseAchievements()
 
     achievement1 = achievementsByUnlockStatus[1]?.let {
         Achievement(
-        R.drawable.orange_rocket,
-        getString(context, R.string.achievement1AltText),
-        getString(context, R.string.achievement1Name),
-        getString(context, R.string.achievement1Description),
+            R.drawable.orange_rocket,
+            getString(context, R.string.achievement1AltText),
+            getString(context, R.string.achievement1Name),
+            getString(context, R.string.achievement1Description),
             it
         )
     }
 
     achievement2 = achievementsByUnlockStatus[2]?.let {
         Achievement(
-        R.drawable.grey_compass,
-        getString(context, R.string.achievement2AltText),
-        getString(context, R.string.achievement2Name),
-        getString(context, R.string.achievement2Description),
+            R.drawable.grey_compass,
+            getString(context, R.string.achievement2AltText),
+            getString(context, R.string.achievement2Name),
+            getString(context, R.string.achievement2Description),
             it
         )
     }
 
     achievement3 = achievementsByUnlockStatus[3]?.let {
         Achievement(
-        R.drawable.grey_hiker,
-        getString(context, R.string.achievement3AltText),
-        getString(context, R.string.achievement3Name),
-        getString(context, R.string.achievement3Description),
+            R.drawable.grey_hiker,
+            getString(context, R.string.achievement3AltText),
+            getString(context, R.string.achievement3Name),
+            getString(context, R.string.achievement3Description),
             it
         )
     }
 
     achievement4 = achievementsByUnlockStatus[4]?.let {
         Achievement(
-        R.drawable.grey_binoculars,
-        getString(context, R.string.achievement4AltText),
-        getString(context, R.string.achievement4Name),
-        getString(context, R.string.achievement4Description),
+            R.drawable.grey_binoculars,
+            getString(context, R.string.achievement4AltText),
+            getString(context, R.string.achievement4Name),
+            getString(context, R.string.achievement4Description),
             it
         )
     }
 
     achievement5 = achievementsByUnlockStatus[5]?.let {
         Achievement(
-        R.drawable.grey_cyclist,
-        getString(context, R.string.achievement5AltText),
-        getString(context, R.string.achievement5Name),
-        getString(context, R.string.achievement5Description),
+            R.drawable.grey_cyclist,
+            getString(context, R.string.achievement5AltText),
+            getString(context, R.string.achievement5Name),
+            getString(context, R.string.achievement5Description),
             it
         )
     }
 
     achievement6 = achievementsByUnlockStatus[6]?.let {
         Achievement(
-        R.drawable.grey_runner,
-        getString(context, R.string.achievement6AltText),
-        getString(context, R.string.achievement6Name),
-        getString(context, R.string.achievement6Description),
+            R.drawable.grey_runner,
+            getString(context, R.string.achievement6AltText),
+            getString(context, R.string.achievement6Name),
+            getString(context, R.string.achievement6Description),
             it
         )
     }

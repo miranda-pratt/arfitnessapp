@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.achievements
 
 import android.util.Log
 import com.google.firebase.database.DataSnapshot

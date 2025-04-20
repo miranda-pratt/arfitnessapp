@@ -1,4 +1,4 @@
-package com.example.activesphere
+package com.example.activesphere.ar
 
 import android.content.Intent
 import android.os.Bundle
@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.activesphere.ui.Navbar
+import com.example.activesphere.R
 import com.example.activesphere.ui.theme.ActiveSphereTheme
 
 class BalloonPoppingInstructionActivity : ComponentActivity() {
@@ -30,50 +32,58 @@ class BalloonPoppingInstructionActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ActiveSphereTheme {
-                Scaffold (
+                Scaffold(
                     content = { padding ->
                         val context = LocalContext.current
-                        Column (
-                            modifier = Modifier
+                        Column(
+                            modifier = Modifier.Companion
                                 .padding(padding)
                                 .verticalScroll(rememberScrollState())
                         )
                         {
                             Text(
                                 text = "AR Balloon Popping Game Instructions",
-                                textAlign = TextAlign.Center,
-                                color = Color.Red,
+                                textAlign = TextAlign.Companion.Center,
+                                color = Color.Companion.Red,
                                 fontSize = 40.sp,
                                 lineHeight = 40.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
+                                fontWeight = FontWeight.Companion.Bold,
+                                modifier = Modifier.Companion
                                     .padding(vertical = 10.dp, horizontal = 20.dp)
                             )
-                            Text (
+                            Text(
                                 text = context.getString(R.string.balloon_popping_game),
-                                textAlign = TextAlign.Center,
+                                textAlign = TextAlign.Companion.Center,
                                 fontSize = 16.sp,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
+                                modifier = Modifier.Companion.padding(
+                                    horizontal = 10.dp,
+                                    vertical = 10.dp
+                                )
                             )
                             Button(
                                 onClick = {
-                                    val intent = Intent(context, BalloonPoppingGameActivity::class.java)
+                                    val intent =
+                                        Intent(context, BalloonPoppingGameActivity::class.java)
                                     context.startActivity(intent)
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
-                                modifier = Modifier
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colorResource(
+                                        R.color.Orange
+                                    )
+                                ),
+                                modifier = Modifier.Companion
                                     .padding(vertical = 10.dp)
-                                    .align(Alignment.CenterHorizontally)
+                                    .align(Alignment.Companion.CenterHorizontally)
                             ) {
-                                Text (
+                                Text(
                                     text = "Start Game",
-                                    color = Color.Black,
+                                    color = Color.Companion.Black,
                                 )
                             }
                         }
                     },
                     bottomBar = {
-                        val navbar = Navbar(modifier = Modifier)
+                        val navbar = Navbar(modifier = Modifier.Companion)
                         navbar.CreateNavbar()
                     }
                 )
