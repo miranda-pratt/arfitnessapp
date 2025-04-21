@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.activesphere"
+    namespace = "com.activesphere.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.activesphere"
+        applicationId = "com.activesphere.app"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
