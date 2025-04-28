@@ -94,7 +94,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     private var arStatus by mutableStateOf("")
     private var session: Session? = null
     private var frameCount = 0
-    private val frameInterval = 30
+    private val frameInterval = 60
     private var balloonsAdded = 0
     private val balloonCoordinates = mutableListOf<BalloonCoordinates>()
     private val balloonPoppingCount = mutableIntStateOf(0)
@@ -115,12 +115,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         arCoreSessionHelper = ARHelper(this)
-
-        if (session != null) {
-            session?.pause()
-        }
-        session?.close()
-        session = null
 
         arCoreSessionHelper.exceptionCallback =
             { exception ->
@@ -152,6 +146,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     if (session != null) {
                         isARAvailable = true
                         arStatus = "AR is available on this device"
+                        Log.d("Session", "Session created")
                     } else {
                         arStatus = "Failed to create AR session"
                     }
@@ -176,10 +171,17 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                                 ?: throw CameraNotAvailableException()
                         },
 
-                        sessionConfiguration = { _, config: Config ->
-                            config.depthMode = Config.DepthMode.DISABLED
+                        sessionConfiguration = { session, config: Config ->
+                            if (session.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
+                                config.depthMode = Config.DepthMode.AUTOMATIC
+                                Log.d("ARSession", "Depth mode AUTOMATIC is supported and enabled")
+                            } else {
+                                config.depthMode = Config.DepthMode.DISABLED
+                                Log.d("ARSession", "Depth mode not supported, disabling depth")
+                            }
                             config.lightEstimationMode =
-                                Config.LightEstimationMode.ENVIRONMENTAL_HDR
+                                Config.LightEstimationMode.DISABLED
+                            config.updateMode = Config.UpdateMode.LATEST_CAMERA_IMAGE
                         },
 
                         modifier = Modifier.Companion
@@ -197,13 +199,10 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         mainLightNode = rememberMainLightNode(engine) {
                             LightNode(
                                 engine = engine,
-                                type = LightManager.Type.SPOT,
+                                type = LightManager.Type.DIRECTIONAL, // Simpler lighting type
                                 apply = {
-                                    color(SceneView.Companion.DEFAULT_MAIN_LIGHT_COLOR)
-                                    falloff(1000f)
-                                    intensity(48_000_0.0f)
-                                    direction(0f, 0f, -3f)
-                                    position(0f, 0f, -3f)
+                                    intensity(2000f) // Lower intensity for better performance
+                                    direction(0f, -1f, 0f) // Directional light instead of spotlights
                                 })
                         },
 
@@ -212,16 +211,20 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
                         environment = environmentLoader.createEnvironment(
                             indirectLight = IndirectLight.Builder()
-                                .intensity(100000f)
+                                .intensity(50000f)
                                 .build(engine)
                         ),
 
                         onSessionUpdated = { _, frame ->
-                            if (!hasSpawnedBalloons && frame.camera.trackingState == TrackingState.TRACKING) {
-                                hasSpawnedBalloons = true
-                                spawnBalloons(modelLoader, frame.camera.pose)
+                            try {
+                                if (!hasSpawnedBalloons && frame.camera.trackingState == TrackingState.TRACKING) {
+                                    hasSpawnedBalloons = true
+                                    spawnBalloons(modelLoader, frame.camera.pose)
+                                }
+                                detectPoseOnCameraFrame(frame, poseDetector, view)
+                            } catch (e: Exception) {
+                                Log.e("ARCrash", "Safe catch in session update: ${e.message}")
                             }
-                            detectPoseOnCameraFrame(frame, poseDetector, view)
                         }
                     )
                     if (!isRunning) {
@@ -331,16 +334,20 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     private var isProcessingFrame = false
 
     private fun detectPoseOnCameraFrame(frame: Frame, poseDetector: PoseDetector, view: View) {
+        if (!isARAvailable || session == null || !::poseDetector.isInitialized) return
+
         frameCount++
         if (frameCount % frameInterval != 0 || isProcessingFrame) return
 
         if (frame.camera.trackingState != TrackingState.TRACKING) return
 
         isProcessingFrame = true
-        val cameraImage: Image?
+        var cameraImage: Image? = null
 
         try {
             cameraImage = frame.acquireCameraImage()
+            if (isProcessingFrame || cameraImage != null) return
+
             val image = InputImage.fromMediaImage(cameraImage, 0)
 
             poseDetector.process(image)
@@ -406,6 +413,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                 }
                 .addOnCompleteListener {
                     isProcessingFrame = false
+                    cameraImage.close()
                 }
 
         } catch (e: NotYetAvailableException) {
@@ -414,6 +422,8 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.e("PoseDetection", "Exception: ${e.message}", e)
             isProcessingFrame = false
+        } finally {
+            cameraImage?.close()
         }
     }
 
@@ -440,8 +450,14 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     @Composable
     private fun GameFinish() {
-        session?.close()
-        session = null
+        try {
+            session?.close()
+            session = null
+            poseDetector.close()
+            Log.d("ARSession", "Session closed")
+        } catch (e: Exception) {
+            Log.e("ARSession", "Failed to close session: ${e.message}")
+        }
         val intent = Intent(LocalContext.current, GameOverActivity::class.java)
         intent.putExtra("balloonPoppingCount", balloonPoppingCount.intValue)
         startActivity(intent)
@@ -453,22 +469,37 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         checkARAvailability()
         try {
             session?.resume()
+            Log.d("Session", "Session resumed")
         } catch (e: CameraNotAvailableException) {
             Log.e("AR", "Error ${e.message }. Camera not available, closing app.")
             finish()
+        } catch (e: Exception) {
+            Log.e("ARSession", "Failed to resume: ${e.message}")
         }
     }
 
     override fun onPause() {
         super.onPause()
-        session?.pause()
+        isProcessingFrame = false
+        try {
+            session?.pause()
+            Log.d("Session", "Session paused")
+        } catch (e: Exception) {
+            Log.e("ARSession", "Failed to pause: ${e.message}")
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        session?.close()
-        session = null
-        poseDetector.close()
+        isProcessingFrame = false
+        try {
+            session?.close()
+            session = null
+            poseDetector.close()
+            Log.d("Session", "Session closed")
+        } catch (e: Exception) {
+            Log.e("ARSession", "Failed to close: ${e.message}")
+        }
     }
 
     private fun requestCameraPermission() {

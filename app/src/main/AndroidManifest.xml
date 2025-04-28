@@ -4,11 +4,11 @@
     <!-- AR Permissions -->
     <uses-feature
         android:name="android.hardware.camera.ar"
-        android:required="true" />
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.camera"
         android:required="true" />
-    <uses-feature android:name="android.hardware.vr.high_performance" android:required="true" />
+    <uses-feature android:name="android.hardware.vr.high_performance" android:required="false" />
 
     <uses-permission android:name="android.permission.CAMERA" /> <!-- Health Connect Permissions -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -85,8 +85,7 @@
 
         <meta-data
             android:name="com.google.ar.core"
-            android:value="required"
-            tools:replace="android:value"/>
+            android:value="optional" />
     </application>
 
 </manifest>
