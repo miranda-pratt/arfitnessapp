@@ -4,11 +4,11 @@
     <!-- AR Permissions -->
     <uses-feature
         android:name="android.hardware.camera.ar"
-        android:required="true" />
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.camera"
         android:required="true" />
-    <uses-feature android:name="android.hardware.vr.high_performance" android:required="true" />
+    <uses-feature android:name="android.hardware.vr.high_performance" android:required="false" />
 
     <uses-permission android:name="android.permission.CAMERA" /> <!-- Health Connect Permissions -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -34,20 +34,14 @@
         android:theme="@style/Theme.ActiveSphere"
         tools:targetApi="31">
         <activity
-            android:name=".BalloonPoppingGameActivity"
+            android:name=".ar.BalloonPoppingGameActivity"
             android:theme="@style/Theme.AppCompat.NoActionBar"
             android:exported="false" />
         <activity
-            android:name=".DragonFightingActivity"
+            android:name=".ar.BalloonPoppingInstructionActivity"
             android:exported="false" />
         <activity
-            android:name=".EnemyDodgingActivity"
-            android:exported="false" />
-        <activity
-            android:name=".BalloonPoppingActivity"
-            android:exported="false" />
-        <activity
-            android:name=".MainActivity"
+            android:name=".welcomeSequence.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.ActiveSphere">
@@ -57,7 +51,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".PrivacyActivity" />
+        <activity android:name=".welcomeSequence.PrivacyActivity" />
         <!--
  For versions starting Android 14, create an activity alias to show the rationale
        of Health Connect permissions once users click the privacy policy link.
@@ -66,7 +60,7 @@
             android:name=".ViewPermissionUsageActivity"
             android:exported="true"
             android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
-            android:targetActivity=".PrivacyActivity">
+            android:targetActivity=".welcomeSequence.PrivacyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
 
@@ -74,11 +68,10 @@
             </intent-filter>
         </activity-alias>
 
-        <activity android:name=".HealthAndSafetyActivity" />
-        <activity android:name=".HomeActivity" />
-        <activity android:name=".ARGamesActivity" />
+        <activity android:name=".welcomeSequence.HealthAndSafetyActivity" />
+        <activity android:name=".healthConnect.HomeActivity" />
         <activity
-            android:name=".ExerciseDataActivity"
+            android:name=".healthConnect.ExerciseDataActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
@@ -86,13 +79,13 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity>
-        <activity android:name=".AchievementActivity" />
-        <activity android:name=".SettingsActivity" />
+        <activity android:name=".achievements.AchievementActivity" />
+        <activity android:name=".settings.SettingsActivity" />
+        <activity android:name=".ar.GameOverActivity" />
 
         <meta-data
             android:name="com.google.ar.core"
-            android:value="required"
-            tools:replace="android:value"/>
+            android:value="optional" />
     </application>
 
 </manifest>

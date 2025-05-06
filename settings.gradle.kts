@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "ActiveSphere"
 include(":app")
+include(":opencv")
  

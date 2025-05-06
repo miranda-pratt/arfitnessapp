@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "com.example.activesphere"
-    compileSdk = 35
+    namespace = "com.activesphere.app"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.activesphere"
+        applicationId = "com.activesphere.app"
         minSdk = 28
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -30,11 +30,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
     buildFeatures {
         compose = true
@@ -50,21 +50,21 @@ android {
 }
 
 dependencies {
-    // Add Firebase
+    implementation("com.google.mlkit:pose-detection-accurate:18.0.0-beta5")
     implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
     implementation("com.google.firebase:firebase-database-ktx")
     implementation("androidx.hilt:hilt-navigation-compose:1.0.0")
     implementation("io.github.sceneview:arsceneview:2.2.1")
     implementation("com.google.ar:core:1.47.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4") // Or latest version
-    implementation("androidx.health.connect:connect-client:1.0.0-alpha11")
+    implementation("androidx.health.connect:connect-client:1.1.0-beta02")
     implementation("androidx.appcompat:appcompat:1.7.0-beta01")
     implementation("androidx.compose.ui:ui:1.6.0")
     implementation("androidx.compose.material:material:1.3.1")
     implementation("androidx.navigation:navigation-compose:2.4.0-alpha01")
     implementation("androidx.compose.ui:ui-tooling-preview:1.6.0")
     implementation("androidx.activity:activity-ktx:1.7.2")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.3")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
