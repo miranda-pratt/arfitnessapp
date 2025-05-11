@@ -14,28 +14,18 @@
             This privacy notice describes how the ActiveSphere app processes your personal data. In this notice we refer to the ActiveSphere app as the “app” and to the privacy notice as the “notice”.
             This notice covers all areas of the app including the syncing of exercise data via Health Connect, the Augmented Reality (AR) fitness games and the achievements that are unlocked by completing tasks within the app.
         \n \n
-        2.	Data we collect about you \n \n
-            2.1.	Personal and sensitive data \n
-                The app collects (with user permission), workout data through Health Connect. This data is collected from other health apps on your device, including but not limited to Samsung Health, Google Fit, Fitbit etc. These health apps connect to Health Connect and ActiveSphere can collect this information from other health apps through Health Connect.
-                The Health Connect data collected by ActiveSphere includes distance, exercise sessions, floors climbed, speed and steps. Each data type can only be collected from Health Connect with the user’s permission. The user can set their permissions upon first opening the ActiveSphere and can further alter these permissions at any point by navigating to the ‘settings’ section of the app.
-        \n \n
-            2.2.	 Usage data \n
-                Usage data is personal data that is collected as you use the app. This data is kept anonymous and is used for learning about how the app is used and for fixing bugs within the app. The data collected is listed below. \n
-                •	Errors that occur \n
-                •	Amount of time the app is used \n
-                •	Number of times that app has been opened \n
-                •	Time to initial display \n
-                •	Latency of Health Connect requests \n
-                •	Average session depth \n
+        2.	Data we collect about you \n
+            The app collects (with user permission), workout data through Health Connect. This data is collected from other health apps on your device, including but not limited to Samsung Health, Google Fit, Fitbit etc. These health apps connect to Health Connect and ActiveSphere can collect this information from other health apps through Health Connect. \n \n
+            The Health Connect data collected by ActiveSphere includes distance, exercise sessions, floors climbed, and steps. Each data type can only be collected from Health Connect with the user’s permission. The user can set their permissions upon first opening the ActiveSphere and can further alter these permissions at any point by navigating to the ‘settings’ section of the app.
         \n \n
         3.	Our purpose for using your personal data \n
-            The data collected is used in order to fulfil uses of the ActiveSphere app. The exercise data is used to unlock achievements within the app. The usage data is used to monitor how the app is used and to diagnose, troubleshoot and fix issues within the app.
+            The data collected is used in order to fulfil uses of the ActiveSphere app. The exercise data is used to unlock achievements within the app.
         \n \n
         4.	How your data is stored and protected \n
-            We are committed to keeping your personal data secure. We put in place controls to protect the security of your data. Data is stored on the user’s device and only data mentioned in section 6 ‘sharing your personal data’ is shared to third parties.
+            We are committed to keeping your personal data secure. We put in place controls to protect the security of your data. Health Connect data is read and then discarded after use. Achievement data is stored anonymously in a secured database.
         \n \n
         5.	Data retention \n
-            Data in the app is retained until you remove it. You have the right to request the deletion of your data within the app, either by uninstalling the app or by using the ‘remove my data’ feature in the settings.
+            Data in the app is retained until you remove it. You have the right to request the deletion of your data within the app, by uninstalling the app in settings which removes the data associated with the app.
         \n \n
         6.	Sharing your personal data \n
             The app uses the third-party SDKs Health Connect and ARCore. Health Connect data is only read to, and not written to any other apps. This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy. To power the use of the AR fitness games, Google will process sensor data such as camera feed.
@@ -118,7 +108,7 @@
     <string name = "about_the_app">
         This app was developed for the final-year project for my computer science degree. The app is part of the study to assess if augmented reality (AR) and gamification could improve user sentiment of physical activity.
         \n \n
-        The AR games balloon popping, enemy dodging and dragon fighting use AR to overlay game elements over the user\'s real-world. These games aim to create a fun and immersive fitness experience.
+        The AR games balloon popping game uses AR to overlay game elements over the user\'s real-world. These games aim to create a fun and immersive fitness experience.
         \n \n
         The exercise data consisting of steps, distance, floors climbed and exercise data is read from Health Connect. This data is converted into points and achievements for the gamification aspect of the app.
         \n \n
@@ -136,7 +126,6 @@
         Exercise Data / Running icon made by trazobanana from www.flaticon.com \n
         Trophy icon made by Freepik from www.flaticon.com \n
         Settings icon made by pixel-perfect from www.flaticon.com \n
-        Balloon icon made by Stockio from www.flaticon.com \n
         Dropdown icon made by th studio  from www.flaticon.com \n
         3D balloon model: "CC0 - Balloon" (https://skfb.ly/oUTFo) by plaggy is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
     </string>
