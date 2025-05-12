@@ -3,7 +3,16 @@ package com.activesphere.app
 import android.os.Handler
 import android.os.Looper
 
+/**
+ * Utils object contains miscellaneous method
+ */
 object Utils {
+
+    /**
+     * Delay method
+     * @param secs : seconds to delay
+     * @param delayCallback : callBack method
+     */
     fun delay(secs: Int, delayCallback: DelayCallback) {
         val handler = Handler(Looper.getMainLooper())
         handler.postDelayed(
