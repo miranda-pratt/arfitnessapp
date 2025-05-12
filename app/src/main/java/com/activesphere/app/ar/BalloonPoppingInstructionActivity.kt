@@ -35,12 +35,15 @@ class BalloonPoppingInstructionActivity : ComponentActivity() {
                 Scaffold(
                     content = { padding ->
                         val context = LocalContext.current
+
+                        // Column to arrange compose elements vertically
                         Column(
                             modifier = Modifier.Companion
                                 .padding(padding)
                                 .verticalScroll(rememberScrollState())
                         )
                         {
+                            // Title text composable
                             Text(
                                 text = "AR Balloon Popping Game Instructions",
                                 textAlign = TextAlign.Companion.Center,
@@ -51,6 +54,8 @@ class BalloonPoppingInstructionActivity : ComponentActivity() {
                                 modifier = Modifier.Companion
                                     .padding(vertical = 10.dp, horizontal = 20.dp)
                             )
+
+                            // Game instructions in strings.xml
                             Text(
                                 text = context.getString(R.string.balloon_popping_game),
                                 textAlign = TextAlign.Companion.Center,
@@ -60,7 +65,10 @@ class BalloonPoppingInstructionActivity : ComponentActivity() {
                                     vertical = 10.dp
                                 )
                             )
+
+                            // Start game button
                             Button(
+                                // Onclick 'start game' button, start activity for BalloonPoppingGameActivity intent
                                 onClick = {
                                     val intent =
                                         Intent(context, BalloonPoppingGameActivity::class.java)
@@ -75,6 +83,7 @@ class BalloonPoppingInstructionActivity : ComponentActivity() {
                                     .padding(vertical = 10.dp)
                                     .align(Alignment.Companion.CenterHorizontally)
                             ) {
+                                // Button text
                                 Text(
                                     text = "Start Game",
                                     color = Color.Companion.Black,

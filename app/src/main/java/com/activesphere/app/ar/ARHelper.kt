@@ -7,24 +7,35 @@ import com.google.ar.core.ArCoreApk
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.CameraNotAvailableException
 
+/**
+ * ARHelper class contains helper methods for AR balloon popping game
+ * @param activity
+ */
 class ARHelper (
     val activity: Activity
 ) : DefaultLifecycleObserver {
+
     private var installRequested = false
     var session: Session? = null
     var exceptionCallback: ((Exception) -> Unit)? = null
     private var beforeSessionResume: ((Session) -> Unit)? = null
     private val cameraPermissionHelper = CameraPermissionHelper()
 
+    /**
+     * Method to see if AR is available by trying to create a session
+     * Inspired by []
+     * @returns session? : null if session cannot be created, or a session is returned
+     */
     fun tryCreateSession(): Session? {
-        // The app must have been given the CAMERA permission. If we don't have it yet, request it.
+
+        // If camera permission not granted, call method to request camera permission
         if (!cameraPermissionHelper.hasCameraPermission(activity)) {
             cameraPermissionHelper.requestCameraPermission(activity)
             return null
         }
 
         return try {
-            // Request installation if necessary.
+            // Request installation of ARCore if necessary.
             when (ArCoreApk.getInstance().requestInstall(activity, !installRequested)) {
                 ArCoreApk.InstallStatus.INSTALL_REQUESTED -> {
                     installRequested = true
@@ -32,7 +43,7 @@ class ARHelper (
                     return null
                 }
                 ArCoreApk.InstallStatus.INSTALLED -> {
-                    // Left empty; nothing needs to be done.
+                    // If ARCore is installed, nothing needs to be done
                 }
             }
             // Create a session if Google Play Services for AR is installed and up to date.
@@ -43,6 +54,11 @@ class ARHelper (
         }
     }
 
+    /**
+     * Override onResume method for AR session lifecycle
+     * Resume the AR Session
+     * @param owner
+     */
     override fun onResume(owner: LifecycleOwner) {
         val session = this.session ?: tryCreateSession() ?:return
         try {
@@ -55,6 +71,11 @@ class ARHelper (
         }
     }
 
+    /**
+     * Override onDestroy method for AR session lifecycle
+     * Close AR Session
+     * @param owner
+     */
     override fun onDestroy(owner: LifecycleOwner) {
         super.onDestroy(owner)
         session?.close()

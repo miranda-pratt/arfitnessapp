@@ -33,6 +33,7 @@ import com.activesphere.app.ui.theme.ActiveSphereTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
+// Use HiltViewModel to get balloonPoppingCount variable from putExtra []
 @HiltViewModel
 class BalloonTargetViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
@@ -65,6 +66,10 @@ class GameOverActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Composable method to display the game over screen composables
+     * @param viewModel : uses hiltViewModel []
+     */
     @Composable
     private fun DisplayGameOverScreen(viewModel: BalloonTargetViewModel = hiltViewModel()) {
         Column (
@@ -84,6 +89,7 @@ class GameOverActivity : ComponentActivity() {
                     .padding(horizontal = 20.dp, vertical = 20.dp)
             )
 
+            // Display balloon popping count from variable
             Text(
                 text = "Balloons popped: ${viewModel.balloonPoppingCount}",
                 fontSize = 16.sp,
@@ -93,6 +99,7 @@ class GameOverActivity : ComponentActivity() {
 
             val context = LocalContext.current
 
+            // Display button to play AR game again
             Button(
                 onClick = {
                     val intent = Intent(context, BalloonPoppingGameActivity::class.java)
@@ -108,6 +115,7 @@ class GameOverActivity : ComponentActivity() {
                 )
             }
 
+            // Display button to display home page
             Button(
                 onClick = {
                     val intent = Intent(context, HomeActivity::class.java)
