@@ -47,12 +47,14 @@ import com.activesphere.app.achievements.Firebase
 import com.activesphere.app.ui.Navbar
 import com.activesphere.app.R
 
+// Declare an enum to be used to indicate Health Connect status (available or unavailable)
 enum class HealthConnectStatus {
     HEALTH_CONNECT_UNAVAILABLE, HEALTH_CONNECT_AVAILABLE
 }
 
 class ExerciseDataActivity : ComponentActivity() {
 
+    // Declare set of Health Connect permissions to be checked
     private val permissions = setOf(
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class),
@@ -60,6 +62,10 @@ class ExerciseDataActivity : ComponentActivity() {
         HealthPermission.getReadPermission(FloorsClimbedRecord::class)
     )
 
+    /**
+     * Create Health Connect permissions launcher and refresh permissions
+     * Inspired by []
+     */
     private val requestPermissionLauncher =
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { grantedPermissions ->
             if (grantedPermissions.containsAll(permissions)) {
@@ -67,7 +73,10 @@ class ExerciseDataActivity : ComponentActivity() {
             }
         }
 
+    // Initialise healthConnectStatus
     private var healthConnectStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
+
+    // Create mutable variable to reflect permission status
     private var hasPermissions by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,10 +85,16 @@ class ExerciseDataActivity : ComponentActivity() {
         setContent {
             ActiveSphereTheme {
                 val context = LocalContext.current
+
+                // Create Health Connect object
                 val healthConnect = HealthConnect(context)
 
+                // Create mutable variable for Health Connect status
                 val healthConnectStatus by remember { mutableStateOf(isHealthConnectAvailable(healthConnect)) }
 
+                // Get current Health Connect permissions granted
+                // Use a launched effect to call getPermission to avoid blocking main thread
+                // Inspired by []
                 LaunchedEffect(healthConnectStatus) {
                     if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
                         getPermissions(context, healthConnect) { granted ->
@@ -95,6 +110,7 @@ class ExerciseDataActivity : ComponentActivity() {
                                 .padding(10.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
+                            // Title text
                             Text(
                                 text = "Exercise Data",
                                 textAlign = TextAlign.Center,
@@ -104,20 +120,26 @@ class ExerciseDataActivity : ComponentActivity() {
                                 modifier = Modifier
                                     .padding(vertical = 30.dp, horizontal = 35.dp)
                             )
+
+                            // Health Connect status title
                             Text(
                                 text = "Health Connect Status",
                                 fontWeight = FontWeight.Bold
                             )
 
+                            // If Health Connect is unavailable display message user, wait a few seconds and go to Google Play to download Health Connect
                             if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE)
                             {
+                                // Display message to user
                                 Text(
                                     text = "Health Connect Unavailable. Redirecting to Google Play to download Health Connect."
                                 )
+
+                                // Wait a few seconds
                                 Utils.delay(5, object : DelayCallback {
                                     override fun afterDelay() {
-                                        // Do something after delay
-                                        // Optionally redirect to package installer to find a provider, for example:
+                                        // Redirect to package installer to find a provider, for example:
+                                        // Inspired by []
                                         val providerPackageName = "com.google.android.apps.healthdata"
                                         val uriString = "market://details?id=$providerPackageName&url=healthconnect%3A%2F%2Fonboarding"
                                         context.startActivity(
@@ -131,16 +153,28 @@ class ExerciseDataActivity : ComponentActivity() {
                                     }
                                 })
                             }
+
+                            // Else if Health Connect is available display Health Connect data
                             else {
+                                // Display Health Connect status
                                 DisplayHealthConnectStatus(hasPermissions, context)
 
+                                // If all permissions are granted call methods to display data
                                 if (hasPermissions)
                                 {
+                                    // Steps
                                     DisplayStepsData(healthConnect)
+
+                                    // Distance
                                     DisplayDistanceData(healthConnect)
+
+                                    // Floors Climbed
                                     DisplayFloorsData(healthConnect)
+
+                                    // Exercise
                                     DisplayExerciseData(healthConnect)
 
+                                    // About exercise data title
                                     Text (
                                         text = "About Exercise Data",
                                         fontWeight = FontWeight.Bold,
@@ -148,6 +182,7 @@ class ExerciseDataActivity : ComponentActivity() {
                                             .padding(vertical = 10.dp)
                                     )
 
+                                    // Exercise data info text from strings.xml
                                     Text (
                                         text = getString(R.string.about_exercise_data),
                                         modifier = Modifier
@@ -166,13 +201,21 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method to handle on resuming this activity
+     * E.g. after requesting permission or redirecting the user to download Health Connect
+     */
     override fun onResume() {
         super.onResume()
+
+        // Recreate Health Connect
         val healthConnect = HealthConnect(this)
         val context = this
 
+        // Check if Health Connect is now available
         healthConnectStatus = isHealthConnectAvailable(healthConnect)
 
+        // If Health Connect is now available check if all permissions are granted
         if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
             lifecycleScope.launch {
                 getPermissions(context, healthConnect) { granted ->
@@ -182,8 +225,14 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Composable method to display Health Connect status
+     * @param hasPermissions : boolean representing if Health Connect permissions are granted
+     * @param context
+     */
     @Composable
     private fun DisplayHealthConnectStatus(hasPermissions: Boolean, context: Context) {
+        // Display info regarding if Health Connect permissions are granted
         Text(
             text = if (hasPermissions) {
                 "Health Connect Permissions Granted"
@@ -192,25 +241,31 @@ class ExerciseDataActivity : ComponentActivity() {
             }
         )
 
+        // If permissions not granted add a button to request permissions
         if (!hasPermissions) {
             Button(
                 modifier = Modifier
                     .padding(vertical = 10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
                 onClick = {
+                    // Onclick call method to open permissions launcher
                     requestPermissions()
                 }) {
+                // Button text
                 Text(
                     text = "Request Permissions",
                     color = Color.Black
                 )
             }
         } else {
+            // If permissions are granted add a button to open Health Connect to manage permissions
             Button(
                 modifier = Modifier
                     .padding(vertical = 10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
+                // Onclick call method to open Health Connect
                 onClick = { healthConnectSettings(context) }) {
+                // Button text
                 Text(
                     text = "Open Health Connect to manage permissions",
                     color = Color.Black
@@ -219,8 +274,13 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Composable method to display steps data
+     * @param healthConnect : object to call Health Connect methods
+     */
     @Composable
     private fun DisplayStepsData(healthConnect: HealthConnect) {
+        // Steps data title
         Text (
             text = "Steps Data",
             fontWeight = FontWeight.Bold,
@@ -228,15 +288,22 @@ class ExerciseDataActivity : ComponentActivity() {
                 .padding(vertical = 10.dp)
         )
         var data by remember { mutableStateOf<Long?>(null) }
+
+        // Get steps data
         LaunchedEffect(Unit) {
             readStepsData(healthConnect, ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now()) { result ->
                 data = result
             }
         }
+
+        // If no data display message to user
         if (data == null) {
             Text (text = "No data available")
         } else {
+            // Display data
             Text(text = "$data steps")
+
+            // If steps is more than 5000 steps unlock achievement 2
             if (data!!.toInt() >= 5000) {
                 val firebase = Firebase()
                 firebase.unlockAchievement("achievement2")
@@ -244,6 +311,13 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method to call Health Connect to read steps data
+     * @param healthConnect : object to call Health Connect methods
+     * @param start : start of time period to read steps data
+     * @param end : end of time period to read steps data
+     * @param callback : callback data (type long)
+     */
     private fun readStepsData(healthConnect: HealthConnect, start : Instant, end : Instant, callback: (Long?) -> Unit)  {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -253,23 +327,33 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Composable method to display distance data
+     * @param healthConnect : object to call Health Connect methods
+     */
     @Composable
     private fun DisplayDistanceData(healthConnect: HealthConnect) {
+        // Distance data title
         Text (text = "Distance Data",
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .padding(vertical = 10.dp)
         )
         var data by remember { mutableStateOf<Length?>(null) }
+
+        // Get data
         LaunchedEffect(Unit) {
             readDistanceData(healthConnect) { result ->
                 data = result
             }
         }
 
+        // Display message if no data available
         if (data == null) {
             Text (text = "No data available")
         } else {
+            // Else display data
+            // If distance is more than 2km unlock achievement 3
             if (data!!.inKilometers >= 2) {
                 val firebase = Firebase()
                 firebase.unlockAchievement("achievement3")
@@ -278,6 +362,11 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method to call Health Connect to read distance data
+     * @param healthConnect : object to call Health Connect methods
+     * @param callback : callback data (type length)
+     */
     private fun readDistanceData(healthConnect: HealthConnect, callback: (Length?) -> Unit)  {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -287,26 +376,41 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Composable method to display floors climbed data
+     * @param healthConnect : object to call Health Connect methods
+     */
     @Composable
     private fun DisplayFloorsData(healthConnect: HealthConnect) {
+        // Floors climbed title
         Text (text = "Floors Climbed Data",
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .padding(vertical = 10.dp)
         )
         var data by remember { mutableStateOf<Double?>(null) }
+
+        // Get data
         LaunchedEffect(Unit) {
             readFloorsData(healthConnect) { result ->
                 data = result
             }
         }
+
+        // If data is null display message to user
         if (data == null) {
             Text (text = "No data available")
         } else {
+            // Else display floors climbed data
             Text (text = data!!.toInt().toString() + " floors")
         }
     }
 
+    /**
+     * Method to call Health Connect to read floors climbed data
+     * @param healthConnect : object to call Health Connect methods
+     * @param callback : callback data (type double)
+     */
     private fun readFloorsData(healthConnect: HealthConnect, callback: (Double?) -> Unit)  {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -316,30 +420,45 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Composable method to display exercise data
+     * @param healthConnect : object to call Health Connect methods
+     */
     @Composable
     private fun DisplayExerciseData(healthConnect: HealthConnect) {
+        // Exercise data heading
         Text (text = "Exercise Data",
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .padding(vertical = 10.dp))
+
         var data by remember { mutableStateOf <List<ExerciseSessionRecord>?>(null) }
         val exerciseType = ExerciseType()
+
+        // Read exercise data
         LaunchedEffect(Unit) {
             readExerciseData(healthConnect) { result ->
                 data = result
             }
         }
+
+        // If no data display message to user
         if (data.isNullOrEmpty()) {
             Text (text = "No data available")
         } else {
+            // Else display exercise data list
             for (value in data!!)
             {
                 val exerciseData = ExerciseData(value.startTime, value.endTime)
+
+                // getExerciseType to convert exercise type int into to user readable string
                 Text(text = exerciseType.getExerciseType(value.exerciseType) + " - " + exerciseData.getDurationOfExercise().toMinutes() + " minutes")
                 val firebase = Firebase()
+                // If cycling exercise (outdoor or indoor) unlock achievement 5
                 if (value.exerciseType == 8 || value.exerciseType == 9) {
                     firebase.unlockAchievement("achievement5")
                 }
+                // If running exercise (outdoor or treadmill) unlock achivement 6
                 if (value.exerciseType == 56 || value.exerciseType == 57) {
                     firebase.unlockAchievement("achievement6")
                 }
@@ -347,17 +466,23 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method to call Health Connect to read exercise data
+     * @param healthConnect : object to call Health Connect methods
+     * @param callback : callback data (type list of exerciseSessionRecord)
+     */
     private fun readExerciseData(healthConnect: HealthConnect, callback: (List<ExerciseSessionRecord>?) -> Unit)  {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                // Testing line commented out to test with data for a whole week
-                //healthConnect.readExerciseInputs(ZonedDateTime.now().minusDays(7).toInstant(), Instant.now())
                 healthConnect.readExerciseInputs(ZonedDateTime.now().truncatedTo(ChronoUnit.DAYS).toInstant(), Instant.now())
             }
             callback(result)
         }
     }
 
+    /**
+     * Method to call getPermissions to see if user has granted Health Connect permissions
+     */
     private fun checkPermissions() {
         val healthConnect = HealthConnect(this)
         getPermissions(this, healthConnect) { granted ->
@@ -365,6 +490,11 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method that calls isHealthConnectAvailable to set Health Connect status
+     * @param healthConnect : to call Health Connect methods
+     * @returns HealthConnectStatus
+     */
     private fun isHealthConnectAvailable(healthConnect: HealthConnect): HealthConnectStatus {
         return if (healthConnect.isHealthConnectAvailable()) {
             HealthConnectStatus.HEALTH_CONNECT_AVAILABLE
@@ -373,6 +503,12 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method that calls canReadHealthConnect data in a coroutine and returns a callback
+     * @param context
+     * @param healthConnect
+     * @returns callback : boolean result
+     */
     fun getPermissions(context: Context, healthConnect: HealthConnect, callback: (Boolean) -> Unit) {
         val healthConnectClient = HealthConnectClient.getOrCreate(context)
         lifecycleScope.launch {
@@ -383,8 +519,13 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * HealthConnectSettings object to launch Google Play to download Health Connect
+     * Inspired by []
+     */
     companion object {
         fun healthConnectSettings(context : Context) {
+            // Create intent to download Health Connect
             val intent = Intent()
             intent.action = "android.settings.APPLICATION_DETAILS_SETTINGS"
             intent.data = "package:com.google.android.apps.healthdata".toUri()
@@ -392,6 +533,9 @@ class ExerciseDataActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method to call requestPermissionsLauncher to request Health Connect Permissions
+     */
     private fun requestPermissions() {
         val permissionStrings = permissions.map { it }.toSet()
         requestPermissionLauncher.launch(permissionStrings)
