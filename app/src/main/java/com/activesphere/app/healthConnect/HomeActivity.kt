@@ -62,7 +62,7 @@ class HomeActivity : ComponentActivity() {
     var exerciseData = ExerciseDataActivity()
 
     // Boolean to indicate if user has granted Health Connect permissions
-    var hasPermissions = false
+    var hasPermissions = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

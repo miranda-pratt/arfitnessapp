@@ -1,6 +1,7 @@
 package com.activesphere.app.healthConnect
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.permission.HealthPermission
@@ -175,17 +176,22 @@ class HealthConnect (private val context: Context) {
         startTime: LocalDateTime,
         endTime: LocalDateTime
     ) : List<AggregationResultGroupedByPeriod>? {
-        // Form and send Health Connect request
-        val response =
-            healthConnectClient.aggregateGroupByPeriod(
-                AggregateGroupByPeriodRequest(
-                    metrics = setOf(StepsRecord.Companion.COUNT_TOTAL),
-                    timeRangeFilter = TimeRangeFilter.Companion.between(startTime, endTime),
-                    timeRangeSlicer = Period.ofDays(1)
+        try {
+            // Form aggregate request for steps over the last week and send to Health Connect
+            val response =
+                healthConnectClient.aggregateGroupByPeriod(
+                    AggregateGroupByPeriodRequest(
+                        metrics = setOf(StepsRecord.Companion.COUNT_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.Companion.between(startTime, endTime),
+                        timeRangeSlicer = Period.ofDays(1)
+                    )
                 )
-            )
-
-        // Return response
-        return response
+            // Return response
+            return response
+        } catch (e: Exception) {
+            // Run error handling here
+            Log.e("Error", "${e.message}. Error getting Health Connect data.")
+        }
+        return null
     }
 }

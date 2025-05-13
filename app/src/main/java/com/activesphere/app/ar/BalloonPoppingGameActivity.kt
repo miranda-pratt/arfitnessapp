@@ -176,13 +176,15 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
         setContent {
             Surface {
-                // Set ARStatus
-                if (session != null) {
-                    isARAvailable = true
-                    arStatus = "AR is available on this device"
-                    Log.d("Session", "Session created")
-                } else {
-                    arStatus = "Failed to create AR session"
+                // Set ARStatus depending on if session has been created
+                LaunchedEffect(Unit) {
+                    if (session != null) {
+                        isARAvailable = true
+                        arStatus = "AR is available on this device"
+                        Log.d("Session", "Session created")
+                    } else {
+                        arStatus = "Failed to create AR session"
+                    }
                 }
 
                 // If AR is available continue with the game
