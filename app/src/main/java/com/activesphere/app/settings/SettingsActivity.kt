@@ -111,7 +111,7 @@ class SettingsActivity : ComponentActivity() {
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(
                                     R.color.Orange)),
                                 // Onclick create intent to display privacy notice
-                                // Use put extra to set displaySettingsPage to true to return back to settings instead of the welcome sequence []
+                                // Use put extra to set displaySettingsPage to true to return back to settings instead of the welcome sequence [101]
                                 onClick = {
                                     val intent = Intent(context, PrivacyActivity::class.java)
                                     intent.putExtra("displaySettingsPage",true)
@@ -131,7 +131,7 @@ class SettingsActivity : ComponentActivity() {
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(
                                     R.color.Orange)),
                                 // Onclick create intent to display health and safety notice
-                                // Use put extra to set displaySettingsPage to true to return back to settings instead of the welcome sequence []
+                                // Use put extra to set displaySettingsPage to true to return back to settings instead of the welcome sequence [101]
                                 onClick = {
                                     val intent = Intent(context, HealthAndSafetyActivity::class.java)
                                     intent.putExtra("displaySettingsPage",true)
@@ -172,7 +172,7 @@ class SettingsActivity : ComponentActivity() {
 
     /**
      * Expandable text to use a dropdown arrow to toggle between showing less and more text
-     * Inspired by []
+     * Inspired by [110]
      *
      * Most parameters are optional except headerText, bodyText and fontSize - rest are initialised here
      * @param modifier (optional)
@@ -218,7 +218,7 @@ class SettingsActivity : ComponentActivity() {
             .offset(y = (-5).dp)
             .clickable(clickable) {
                 isExpanded = !isExpanded
-                angle = (angle + 180) % 360f
+                angle = (angle + 180) % 360f // [111]
             }
             .then(modifier)
         ) {
@@ -236,7 +236,7 @@ class SettingsActivity : ComponentActivity() {
                         .offset(y = (-20).dp)
                 )
 
-                // Dropdown arrow icon by []
+                // Dropdown arrow icon by [63]
                 Image(
                     painter = painterResource(id = R.drawable.down_arrow),
                     contentDescription = "Down arrow",

@@ -253,7 +253,7 @@ class HomeActivity : ComponentActivity() {
         val stepsSortedMap = stepsMap.toList().sortedByDescending { (date, _) -> date }.toMap()
 
         // Plot the bar chart
-        // Inspired by []
+        // Inspired by [108]
 
         // Styling for bar chart
         val borderColor = MaterialTheme.colorScheme.primary
@@ -326,7 +326,7 @@ class HomeActivity : ComponentActivity() {
 
     /**
      * Method to plot the individual bars of the bar chart
-     * Inspired by []
+     * Inspired by [108]
      * @param value : value of bar
      * @param color : colour of bar
      * @param maxHeight : maxHeight of bar chart

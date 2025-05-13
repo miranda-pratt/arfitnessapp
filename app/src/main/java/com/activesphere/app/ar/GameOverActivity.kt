@@ -33,7 +33,7 @@ import com.activesphere.app.ui.theme.ActiveSphereTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
-// Use HiltViewModel to get balloonPoppingCount variable from putExtra []
+// Use HiltViewModel to get balloonPoppingCount variable from putExtra [101]
 @HiltViewModel
 class BalloonTargetViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
@@ -68,7 +68,7 @@ class GameOverActivity : ComponentActivity() {
 
     /**
      * Composable method to display the game over screen composables
-     * @param viewModel : uses hiltViewModel []
+     * @param viewModel : uses hiltViewModel
      */
     @Composable
     private fun DisplayGameOverScreen(viewModel: BalloonTargetViewModel = hiltViewModel()) {

@@ -100,7 +100,7 @@ fun PrivacyScreen() {
 
 /**
  * Composable method to display the privacy model
- * @param viewModel - uses hiltViewModel to get displaySettingsPage variable from putExtra []
+ * @param viewModel - uses hiltViewModel to get displaySettingsPage variable from putExtra
  */
 @Composable
 fun PrivacyButton(viewModel: TargetViewModel = hiltViewModel()) {
@@ -146,7 +146,7 @@ fun PrivacyTable()
             .padding(10.dp, bottom = 30.dp)
             .fillMaxHeight()) {
         Row(
-            // Table uses intrinsicSize.min to set all column heights to the tallest cell in the row []
+            // Table uses intrinsicSize.min to set all column heights to the tallest cell in the row [83]
             Modifier
                 .background(colorResource(R.color.Orange))
                 .height(IntrinsicSize.Min)) {
@@ -186,7 +186,6 @@ fun PrivacyTable()
 
 /**
  * Composable method to display a cell of the privacy table
- * Inspired by []
  * @param text : string value of text to be displayed in the cell
  * @weight weight : weighting of the cell
  */

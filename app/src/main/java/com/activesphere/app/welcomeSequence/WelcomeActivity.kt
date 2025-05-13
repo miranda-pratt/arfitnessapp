@@ -94,7 +94,7 @@ fun GetStartedButton() {
 
     // Create the button composable
     Button(
-        // When clicked, create and start intent for privacyActivity []
+        // When clicked, create and start intent for privacyActivity [101]
         onClick = {
             val intent = Intent(context, PrivacyActivity::class.java)
             context.startActivity(intent)

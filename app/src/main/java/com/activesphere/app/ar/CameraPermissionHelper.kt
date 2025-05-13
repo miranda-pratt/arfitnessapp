@@ -20,7 +20,7 @@ class CameraPermissionHelper {
      * */
     fun hasCameraPermission(activity: Activity?): Boolean {
         return (ContextCompat.checkSelfPermission(activity!!, cameraPermission)
-                == PackageManager.PERMISSION_GRANTED) // []
+                == PackageManager.PERMISSION_GRANTED) // [90]
     }
 
     /**
@@ -30,6 +30,6 @@ class CameraPermissionHelper {
     fun requestCameraPermission(activity: Activity?) {
         ActivityCompat.requestPermissions(
             activity!!, arrayOf(cameraPermission), cameraPermissionCode
-        ) // []
+        ) // [91]
     }
 }

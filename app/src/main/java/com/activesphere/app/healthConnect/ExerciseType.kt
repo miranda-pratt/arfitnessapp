@@ -4,6 +4,7 @@ class ExerciseType {
 
     /**
      * getExerciseType method takes an exercise type int into and returns string text of exercise type
+     * For more info see [105]
      * @param exerciseType : exercise type int to be converting into string
      * @returns string representing exercise name for associated int
      */

@@ -23,7 +23,7 @@ class ARHelper (
 
     /**
      * Method to see if AR is available by trying to create a session
-     * Inspired by []
+     * Inspired by [87]
      * @returns session? : null if session cannot be created, or a session is returned
      */
     fun tryCreateSession(): Session? {

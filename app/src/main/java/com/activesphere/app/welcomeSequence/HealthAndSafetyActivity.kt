@@ -80,7 +80,7 @@ fun HealthAndSafetyScreen() {
 /**
  * Composable method to display the Health and safety button
  * @param viewModel : uses hiltViewModel to access putExtra variables to determine if
- * the settings page or home page should be displayed next []
+ * the settings page or home page should be displayed next
  */
 @Composable
 fun HealthAndSafetyButton(viewModel: TargetViewModel = hiltViewModel()) {

@@ -54,7 +54,7 @@ enum class HealthConnectStatus {
 
 class ExerciseDataActivity : ComponentActivity() {
 
-    // Declare set of Health Connect permissions to be checked
+    // Declare set of Health Connect permissions to be checked [77]
     private val permissions = setOf(
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class),
@@ -64,7 +64,7 @@ class ExerciseDataActivity : ComponentActivity() {
 
     /**
      * Create Health Connect permissions launcher and refresh permissions
-     * Inspired by []
+     * Inspired by [77]
      */
     private val requestPermissionLauncher =
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { grantedPermissions ->
@@ -93,8 +93,7 @@ class ExerciseDataActivity : ComponentActivity() {
                 val healthConnectStatus by remember { mutableStateOf(isHealthConnectAvailable(healthConnect)) }
 
                 // Get current Health Connect permissions granted
-                // Use a launched effect to call getPermission to avoid blocking main thread
-                // Inspired by []
+                // Use a launched effect as a side effect [95] to call getPermission to avoid blocking main thread
                 LaunchedEffect(healthConnectStatus) {
                     if (healthConnectStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
                         getPermissions(context, healthConnect) { granted ->
@@ -139,7 +138,7 @@ class ExerciseDataActivity : ComponentActivity() {
                                 Utils.delay(5, object : DelayCallback {
                                     override fun afterDelay() {
                                         // Redirect to package installer to find a provider, for example:
-                                        // Inspired by []
+                                        // Inspired by [77]
                                         val providerPackageName = "com.google.android.apps.healthdata"
                                         val uriString = "market://details?id=$providerPackageName&url=healthconnect%3A%2F%2Fonboarding"
                                         context.startActivity(
@@ -323,7 +322,7 @@ class ExerciseDataActivity : ComponentActivity() {
             val result = withContext(Dispatchers.IO) {
                 healthConnect.readStepsInputs(start, end)
             }
-            callback(result)
+            callback(result) // [104]
         }
     }
 
@@ -521,7 +520,7 @@ class ExerciseDataActivity : ComponentActivity() {
 
     /**
      * HealthConnectSettings object to launch Google Play to download Health Connect
-     * Inspired by []
+     * Inspired by [109]
      */
     companion object {
         fun healthConnectSettings(context : Context) {

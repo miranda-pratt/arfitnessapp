@@ -36,7 +36,7 @@ class HealthConnect (private val context: Context) {
 
     /**
      * Method to determine if user has all permissions for all Health Connect data types used in the app
-     * Inspired by []
+     * Inspired by [103]
      * @param permissions : permissions to check
      * @param healthConnectClient
      * @return boolean : true if user has all permissions, false if user has one or more permissions not granted
@@ -50,7 +50,7 @@ class HealthConnect (private val context: Context) {
 
     /**
      * Method to determine if Health Connect is available on the user's device
-     * Inspired by []
+     * Inspired by [77]
      * @return boolean : true if Health Connect available, false if Health Connect is not available
      */
     fun isHealthConnectAvailable(): Boolean {
@@ -79,7 +79,7 @@ class HealthConnect (private val context: Context) {
     /**
      * Method to read steps data from Health Connect
      * Aggregates data to return total steps over time period
-     * Inspired by []
+     * Inspired by [77]
      * @param start : start of time period to read steps data
      * @param end : end of time period to read steps data
      * @return long : aggregated total of type long of steps over time period
@@ -101,7 +101,7 @@ class HealthConnect (private val context: Context) {
     /**
      * Method to read distance data from Health Connect
      * Aggregates data to return total distance over time period
-     * Inspired by []
+     * Inspired by [77]
      * @param start : start of time period to read distance data
      * @param end : end of time period to read distance data
      * @return length : aggregated total of type length of distance over time period
@@ -123,7 +123,7 @@ class HealthConnect (private val context: Context) {
     /**
      * Method to read floors climbed data from Health Connect
      * Aggregates data to return total floors climbed over time period
-     * Inspired by []
+     * Inspired by [77]
      * @param start : start of time period to read floors climbed data
      * @param end : end of time period to read floors climbed data
      * @return double : aggregated total of type double of floors climbed over time period
@@ -145,7 +145,7 @@ class HealthConnect (private val context: Context) {
     /**
      * Method to read exercise data from Health Connect
      * Aggregates data to return all exercise data over time period
-     * Inspired by []
+     * Inspired by [77]
      * @param start : start of time period to read exercise data
      * @param end : end of time period to read exercise data
      * @return List<ExerciseSessionRecord> : list of all exercise data over time period
@@ -167,7 +167,7 @@ class HealthConnect (private val context: Context) {
     /**
      * Method to read aggregated steps over days from Health Connect
      * Aggregates data to return total distance over time period
-     * Inspired by []
+     * Inspired by [107]
      * @param start : start of time period to read steps data
      * @param end : end of time period to read steps data
      * @return List<AggregationResultGroupedByPeriod> : represents aggregated steps data

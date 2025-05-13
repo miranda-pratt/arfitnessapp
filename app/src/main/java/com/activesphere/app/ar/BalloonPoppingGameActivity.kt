@@ -129,8 +129,8 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     // Boolean to determine if a camera image frame is being processed for pose detection
     private var isProcessingFrame = false
 
-    // Request camera permission and use Toast [] to give user feedback from this operation
-    // Inspired by []
+    // Request camera permission and use Toast to give user feedback from this operation
+    // Inspired by [91]
     private val cameraPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             Toast.makeText(this, "Camera permission granted", Toast.LENGTH_SHORT).show()
@@ -144,7 +144,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         enableEdgeToEdge()
         arCoreSessionHelper = ARHelper(this)
 
-        // Set up an exception callback to manage exceptions for tryCreateSession method []
+        // Set up an exception callback to manage exceptions for tryCreateSession method [89]
         arCoreSessionHelper.exceptionCallback =
             { exception ->
                 arStatus = when (exception) {
@@ -162,11 +162,11 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         // Call tryCreateSession to see if a method could be made
         this.session = arCoreSessionHelper.tryCreateSession()
 
-        // If session is created use Toast [] to tell the user AR is available
+        // If session is created use Toast to tell the user AR is available
         if (session != null) {
             Toast.makeText(this, "AR is available!", Toast.LENGTH_SHORT).show() }
 
-        // Set options for pose detection - accurate pose detector in stream mode []
+        // Set options for pose detection - accurate pose detector in stream mode [99]
         val options = AccuratePoseDetectorOptions.Builder()
             .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
             .build()
@@ -193,7 +193,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     val firebase = Firebase()
                     firebase.unlockAchievement("achievement4")
 
-                    // SceneView code []
+                    // SceneView code [93]
 
                     // Filament 3D engine
                     val engine = rememberEngine()
@@ -345,7 +345,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     /**
      * Method to get an appropriate cameraConfig
-     * Inspired by []
+     * Inspired by [92]
      * Looks to see if front camera AR is available,
      * If front camera config available use front camera
      * Else use any available camera
@@ -383,13 +383,12 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     /**
      * Method to spawn balloon models - 10 balloon models in total spaced 2 seconds apart
-     * Inspired by []
      * @param modelLoader : configured from sceneView
      * @param framePose : AR pose to attempt to spawn balloon models around the user
      */
     private fun spawnBalloons(modelLoader: ModelLoader, framePose: Pose?) {
         // Load the balloon model
-        // Reference for balloon model []
+        // Reference for balloon model [97]
         val modelInstance = modelLoader.createModelInstance("models/balloon.glb")
 
         // Use a coroutine to take model loading off the main thread to attempt to improve performance and reduce game lag
@@ -401,7 +400,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     // Spawn balloons in front of the camera
                     val forward = floatArrayOf(0f, 0f, -1.0f)
 
-                    // Use pose.makeTranslation to attempt to spawn balloon coordinates near the user []
+                    // Use pose.makeTranslation to attempt to spawn balloon coordinates near the user [98]
                     val newPose = pose.compose(Pose.makeTranslation(forward))
 
                     // Generate random x and y coordinates
@@ -413,7 +412,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                     val coordinate = BalloonCoordinates(balloonsAdded, x, y)
                     balloonCoordinates.add(coordinate)
 
-                    // Create new balloon model for generated x and y coordiantes
+                    // Create new balloon model for generated x and y coordinates [93]
                     val newNode = ModelNode(
                         modelInstance = modelInstance,
                         scaleToUnits = 0.05f,
@@ -435,7 +434,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     /**
      * Method that uses MLKit pose detection to pop the balloons
-     * Inspired by []
+     * Inspired by [99]
      * @param frame : to run pose detection
      * @param poseDetector : poseDetector object
      * @param view : view to run pose detection on
@@ -456,7 +455,6 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         var cameraImage: Image? = null
 
         try {
-            // Get camera image from frame []
             cameraImage = frame.acquireCameraImage()
             if (isProcessingFrame || cameraImage != null) return
 
@@ -499,7 +497,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
                         val position =
                             Float3(balloon.getXCoordinate(), balloon.getYCoordinate(), -1f)
 
-                        // World to screen method []
+                        // World to screen method [100]
                         // Converts balloons coordinates onto same coordinate space as pose detection
                         val screenPos = view.worldToScreen(position)
                         if (screenPos != null) {
@@ -569,7 +567,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     /**
      * Method for the game countdown timer for 30 seconds
-     * Inspired by []
+     * Inspired by [96]
      */
     @Composable
     private fun CountdownTimer() {
@@ -615,13 +613,13 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
         // Start intent for GameOver screen
         val intent = Intent(LocalContext.current, GameOverActivity::class.java)
 
-        // Use putExtra to send balloonPoppingCount value to GameOverActivity []
+        // Use putExtra to send balloonPoppingCount value to GameOverActivity [101]
         intent.putExtra("balloonPoppingCount", balloonPoppingCount.intValue)
         startActivity(intent)
     }
 
     /**
-     * onResume method to handle session resuming []
+     * onResume method to handle session resuming [92]
      * A common use case is resuming the session to request camera permission
      */
     override fun onResume() {
@@ -646,7 +644,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     }
 
     /**
-     * onPause method to handle session pausing []
+     * onPause method to handle session pausing [92]
      */
     override fun onPause() {
         super.onPause()
@@ -664,7 +662,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     }
 
     /**
-     * onDestroy method to handle session end []
+     * onDestroy method to handle session end [92]
      */
     override fun onDestroy() {
         super.onDestroy()
@@ -684,7 +682,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
     }
 
     /**
-     * Request camera permission method []
+     * Request camera permission method [90]
      */
     private fun requestCameraPermission() {
         // If camera permission not provided, request permission
@@ -695,7 +693,7 @@ class BalloonPoppingGameActivity : AppCompatActivity() {
 
     /**
      * Method to check AR availability
-     * Inspired by []
+     * Inspired by [90]
      */
     private fun checkARAvailability() {
         // Check if camera permission has been provided

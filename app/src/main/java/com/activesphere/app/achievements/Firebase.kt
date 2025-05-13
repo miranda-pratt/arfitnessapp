@@ -17,7 +17,7 @@ class Firebase {
 
     /**
      * Method to read an achievement item from Firebase by key
-     * Reference: []
+     * Reference: [106]
      * @param key : representing achievement id of achievement to be obtained
      * @returns boolean : representing unlocked status (true/false) of achievement
      */
@@ -65,7 +65,7 @@ class Firebase {
 
     /**
      * Method to unlock an achievement by setting unlocked status from 'false' to 'true'
-     * Reference: []
+     * Reference: [106]
      * @param achievementId : a string representing ID of achievement to be unlocked
      */
     fun unlockAchievement(achievementId: String) {
