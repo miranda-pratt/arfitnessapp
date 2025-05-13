@@ -39,6 +39,9 @@ import com.activesphere.app.ui.theme.ActiveSphereTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
+/**
+ * Use HiltViewModel to get displaySettingsPage value from intent.putExtra
+ */
 @HiltViewModel
 class TargetViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
@@ -58,6 +61,9 @@ class PrivacyActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Composable method to display the privacy screen
+ */
 @Composable
 fun PrivacyScreen() {
     val context = LocalContext.current
@@ -81,7 +87,10 @@ fun PrivacyScreen() {
         Text (
             text = context.getString(R.string.privacy_policy)
         )
+
+        // Call method to display the privacy table of GDPR principles
         PrivacyTable()
+
         Text (
             text = context.getString(R.string.privacy_policy_2)
         )
@@ -89,6 +98,10 @@ fun PrivacyScreen() {
     }
 }
 
+/**
+ * Composable method to display the privacy model
+ * @param viewModel - uses hiltViewModel to get displaySettingsPage variable from putExtra
+ */
 @Composable
 fun PrivacyButton(viewModel: TargetViewModel = hiltViewModel()) {
     val context = LocalContext.current
@@ -96,6 +109,8 @@ fun PrivacyButton(viewModel: TargetViewModel = hiltViewModel()) {
 
     Button(
         onClick = {
+            // If displaySettingsPage is true, create SettingsActivity intent
+            // Else create intent for HealthAndSafetyActivity
             val intent: Intent = if (displaySettingsPage) {
                 Intent(context, SettingsActivity::class.java)
 
@@ -109,6 +124,7 @@ fun PrivacyButton(viewModel: TargetViewModel = hiltViewModel()) {
             .padding(vertical = 50.dp)
     )
     {
+        // Button text
         Text(
             text = "I have read and understood the above",
             color = Color.Black,
@@ -116,10 +132,13 @@ fun PrivacyButton(viewModel: TargetViewModel = hiltViewModel()) {
     }
 }
 
+/**
+ * Composable method to display the privacy table of GDPR principles
+ */
 @Composable
 fun PrivacyTable()
 {
-    // Each cell of a column must have the same weight.
+    // Set weights of columns
     val column1Weight = .40f
     val column2Weight = .60f
     Column(
@@ -127,6 +146,7 @@ fun PrivacyTable()
             .padding(10.dp, bottom = 30.dp)
             .fillMaxHeight()) {
         Row(
+            // Table uses intrinsicSize.min to set all column heights to the tallest cell in the row [83]
             Modifier
                 .background(colorResource(R.color.Orange))
                 .height(IntrinsicSize.Min)) {
@@ -164,11 +184,17 @@ fun PrivacyTable()
     }
 }
 
+/**
+ * Composable method to display a cell of the privacy table
+ * @param text : string value of text to be displayed in the cell
+ * @weight weight : weighting of the cell
+ */
 @Composable
 fun RowScope.TableCell(
     text: String,
     weight: Float
 ) {
+    // Display table cell text
     Text(
         text = text,
         Modifier

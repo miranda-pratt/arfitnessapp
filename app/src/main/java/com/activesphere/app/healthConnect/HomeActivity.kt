@@ -54,8 +54,14 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 class HomeActivity : ComponentActivity() {
+
+    // Initialise enum to indicate Health Connect status
     var healthConnectEnumStatus = HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE
+
+    // Create ExerciseDataActivity object to access and reuse existing methods to keep code DRY
     var exerciseData = ExerciseDataActivity()
+
+    // Boolean to indicate if user has granted Health Connect permissions
     var hasPermissions = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,13 +69,20 @@ class HomeActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val context = LocalContext.current
+
+            // Create Health Connect object
             val healthConnect = HealthConnect(context)
+
+            // Create mutable variable for current Health Connect status
             val healthConnectStatus by remember { mutableStateOf(healthConnect.isHealthConnectAvailable()) }
 
+            // If Health Connect is available set enum to HEALTH_CONNECT_AVAILABLE
             if (healthConnectStatus) {
                 healthConnectEnumStatus = HealthConnectStatus.HEALTH_CONNECT_AVAILABLE
             }
 
+            // Use a LaunchedEffect to get permission status without blocking main thread
+            // Get current permissions and update hasPermissions
             LaunchedEffect(healthConnectStatus) {
                 if (healthConnectEnumStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
                     exerciseData.getPermissions(
@@ -99,16 +112,23 @@ class HomeActivity : ComponentActivity() {
             }
         }
     }
+
+    /**
+     * onResume method to handle a case where the current activity is resumed
+     * This could be resuming after updating Health Connect permissions
+     */
     override fun onResume() {
         super.onResume()
         val healthConnect = HealthConnect(this)
         val context = this
 
+        // Call isHealthConnectAvailable as availability status may have changed
         val healthConnectStatus = healthConnect.isHealthConnectAvailable()
         if (healthConnectStatus) {
             healthConnectEnumStatus = HealthConnectStatus.HEALTH_CONNECT_AVAILABLE
         }
 
+        // If Health Connect is now available check for permissions
         if (healthConnectEnumStatus == HealthConnectStatus.HEALTH_CONNECT_AVAILABLE) {
             lifecycleScope.launch {
                 exerciseData.getPermissions(context, healthConnect) { granted ->
@@ -118,8 +138,13 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * HomeScreen method displays composables for the home screen
+     * @param healthConnect
+     */
     @Composable
     fun HomeScreen(healthConnect: HealthConnect) {
+        // Arrange elements vertically
         Column(
             modifier = Modifier.Companion
                 .fillMaxSize()
@@ -127,6 +152,7 @@ class HomeActivity : ComponentActivity() {
             horizontalAlignment = Alignment.Companion.CenterHorizontally
         )
         {
+            // Title text
             Text(
                 text = "Home",
                 textAlign = TextAlign.Companion.Center,
@@ -137,6 +163,7 @@ class HomeActivity : ComponentActivity() {
                     .padding(horizontal = 20.dp, vertical = 20.dp)
             )
 
+            // About the app title text
             Text(
                 text = ContextCompat.getString(LocalContext.current, R.string.welcomeToTheAppTitle),
                 fontSize = 24.sp,
@@ -146,16 +173,19 @@ class HomeActivity : ComponentActivity() {
                     .padding(bottom = 20.dp)
             )
 
+            // About the app info
             Text(
                 text = ContextCompat.getString(LocalContext.current, R.string.welcomeToTheApp),
                 textAlign = TextAlign.Companion.Center,
             )
 
+            // Add a space
             Spacer(
                 modifier = Modifier.Companion
                     .height(50.dp)
             )
 
+            // Steps graph title
             Text(
                 text = ContextCompat.getString(LocalContext.current, R.string.stepsGraphTitle),
                 fontSize = 24.sp,
@@ -165,6 +195,8 @@ class HomeActivity : ComponentActivity() {
                     .padding(bottom = 20.dp)
             )
 
+            // Check if Health Connect permissions are available
+            // If permissions not available, display message that steps graph is unable to be displayed
             if (healthConnectEnumStatus == HealthConnectStatus.HEALTH_CONNECT_UNAVAILABLE || !hasPermissions) {
                 Text(
                     text = ContextCompat.getString(
@@ -174,38 +206,56 @@ class HomeActivity : ComponentActivity() {
                     textAlign = TextAlign.Companion.Center,
                 )
             } else {
+                // If permissions are available, display steps graph
                 var data by remember { mutableStateOf<List<AggregationResultGroupedByPeriod>?>(null) }
+
+                // Call method to get steps data over last 7 days
                 LaunchedEffect(Unit) {
                     data = healthConnect.aggregateStepsIntoDays(
                         LocalDateTime.now().minusDays(7),
                         LocalDateTime.now()
                     )
                 }
+
+                // Call method to plot the bar graph for the data
                 PlotBarChart(stepsData = data)
             }
         }
     }
 
+    /**
+     * Composable method to plot the bar chart for the steps data
+     * @param stepsData : data to be plotted
+     * @param modifier
+     */
     @Composable
     fun PlotBarChart(
         stepsData: List<AggregationResultGroupedByPeriod>?,
         modifier: Modifier = Modifier
     ) {
+        // If no data available display message
         if (stepsData == null) {
             Text(text = "No steps data available from last 7 days")
             return
         }
 
+        // Create a map of data where the key is the date and value is the number of steps
         val stepsMap = HashMap<LocalDate, Int>()
 
+        // Iterate over the data and place data into HashMap declared above
         for (result in stepsData) {
             val date = result.startTime.atZone(ZoneId.systemDefault()).toLocalDate()
             val steps = result.result[StepsRecord.Companion.COUNT_TOTAL] ?: 0L
             stepsMap[date] = steps.toInt()
         }
 
+        // Sort the HashMap by date
         val stepsSortedMap = stepsMap.toList().sortedByDescending { (date, _) -> date }.toMap()
 
+        // Plot the bar chart
+        // Inspired by [108]
+
+        // Styling for bar chart
         val borderColor = MaterialTheme.colorScheme.primary
         val density = LocalDensity.current
         val strokeWidth = with(density) { 1.dp.toPx() }
@@ -235,6 +285,7 @@ class HomeActivity : ComponentActivity() {
             )
         )
         {
+            // Lazy row to represent each bar
             LazyRow {
                 items(stepsSortedMap.entries.toList()) { item ->
                     Box(
@@ -243,6 +294,7 @@ class HomeActivity : ComponentActivity() {
                             .padding(horizontal = 2.dp, vertical = 2.dp),
                         contentAlignment = Alignment.Companion.BottomCenter
                     ) {
+                        // Each bar is a column of the bar and label
                         Column(
                             horizontalAlignment = Alignment.Companion.CenterHorizontally,
                             verticalArrangement = Arrangement.Bottom,
@@ -250,12 +302,14 @@ class HomeActivity : ComponentActivity() {
                                 .align(Alignment.Companion.BottomStart) // anchor to bottom
                                 .offset(y = 20.dp)
                         ) {
+                            // This method plots the bar at the correct height
                             Bar(
                                 value = item.value,
                                 color = Color.Companion.Red,
                                 maxHeight = maxHeight,
                                 maxSteps = maxSteps
                             )
+                            // Date label
                             Text(
                                 text = item.key.toString().takeLast(5),
                                 fontSize = 10.sp,
@@ -270,6 +324,14 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Method to plot the individual bars of the bar chart
+     * Inspired by [108]
+     * @param value : value of bar
+     * @param color : colour of bar
+     * @param maxHeight : maxHeight of bar chart
+     * @param maxSteps : maxSteps of data
+     */
     @Composable
     private fun Bar(
         value: Int,
@@ -277,13 +339,16 @@ class HomeActivity : ComponentActivity() {
         maxHeight: Dp,
         maxSteps: Int
     ) {
+        // Scale height of bar based off current value and max height
         val itemHeight = (value.toFloat() / maxSteps.toFloat()) * maxHeight.value
-        val textMeasurer = rememberTextMeasurer()
 
+        // Setup text measure to style bar label text
+        val textMeasurer = rememberTextMeasurer()
         val textStyle = TextStyle(
             fontSize = 10.sp,
         )
 
+        // Use spacer to draw the bar of itemHeight
         Spacer(
             modifier = Modifier.Companion
                 .padding(horizontal = 5.dp)
@@ -291,6 +356,7 @@ class HomeActivity : ComponentActivity() {
                 .width(30.dp)
                 .background(color)
                 .drawBehind {
+                    // Draw value indicating number of steps of the bar
                     drawText(
                         textMeasurer = textMeasurer,
                         text = value.toString(),

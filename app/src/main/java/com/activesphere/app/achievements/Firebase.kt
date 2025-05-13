@@ -15,6 +15,12 @@ import kotlin.coroutines.suspendCoroutine
 
 class Firebase {
 
+    /**
+     * Method to read an achievement item from Firebase by key
+     * Reference: [106]
+     * @param key : representing achievement id of achievement to be obtained
+     * @returns boolean : representing unlocked status (true/false) of achievement
+     */
     private suspend fun readItem(key: String) : Boolean {
         val database = Firebase.database
         val ref = database.getReference("achievements/$key/unlocked")
@@ -37,8 +43,13 @@ class Firebase {
         }
     }
 
+    /**
+     * Method that reads all achievements from Firebase
+     * Calls readItem method to read the specific item by key from Firebase
+     * @returns HasMap<Int, Boolean> : int is achievement ID, boolean is unlocked status of achievement
+     */
     suspend fun readAchievements() : HashMap<Int, Boolean> {
-        val keys = listOf("achievement1", "achievement2", "achievement3", "achievement4", "achievement5", "achievement6") // Replace with your keys
+        val keys = listOf("achievement1", "achievement2", "achievement3", "achievement4", "achievement5", "achievement6")
         val unlockedStatusList : List<Boolean> = keys.map { key ->
             CoroutineScope(Dispatchers.IO).async {
                 readItem(key)
@@ -52,11 +63,16 @@ class Firebase {
         return achievementsAndUnlockStatus
     }
 
+    /**
+     * Method to unlock an achievement by setting unlocked status from 'false' to 'true'
+     * Reference: [106]
+     * @param achievementId : a string representing ID of achievement to be unlocked
+     */
     fun unlockAchievement(achievementId: String) {
         val database = Firebase.database
         val achievementRef = database.getReference("achievements/$achievementId/unlocked")
 
-        // Update the 'unlocked' value to true
+        // Update 'unlocked' value to true
         achievementRef.setValue(true)
             .addOnSuccessListener {
                 // Handle success

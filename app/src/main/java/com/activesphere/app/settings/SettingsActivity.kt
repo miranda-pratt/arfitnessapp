@@ -56,6 +56,7 @@ import com.activesphere.app.welcomeSequence.PrivacyActivity
 import com.activesphere.app.R
 import com.activesphere.app.ui.theme.ActiveSphereTheme
 
+// Constant value of minimum lines of expandable text
 const val DEFAULT_MINIMUM_TEXT_LINE = 4
 
 class SettingsActivity : ComponentActivity() {
@@ -72,6 +73,7 @@ class SettingsActivity : ComponentActivity() {
                                 .padding(horizontal = 10.dp, vertical = 20.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
+                            // Title text
                             Text(
                                 text = "Settings",
                                 textAlign = TextAlign.Center,
@@ -85,52 +87,64 @@ class SettingsActivity : ComponentActivity() {
 
                             val context = LocalContext.current
 
+                            // Button to open Health Connect in settings
                             Button(
                                 modifier = Modifier
                                     .padding(vertical = 10.dp, horizontal = 5.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(
                                     R.color.Orange)),
+                                // On click call method for code to open Health Connect
                                 onClick = {
                                     healthConnectSettings(context)
                                 }) {
+                                // Button text
                                 Text(
                                     text = "Open Health Connect to manage data and permissions",
                                     color = Color.Black
                                 )
                             }
 
+                            // Display settings page button
                             Button(
                                 modifier = Modifier
                                     .padding(vertical = 10.dp, horizontal = 5.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(
                                     R.color.Orange)),
+                                // Onclick create intent to display privacy notice
+                                // Use put extra to set displaySettingsPage to true to return back to settings instead of the welcome sequence [101]
                                 onClick = {
                                     val intent = Intent(context, PrivacyActivity::class.java)
                                     intent.putExtra("displaySettingsPage",true)
                                     startActivity(intent)
                                 }) {
+                                // Button text
                                 Text(
                                     text = "View privacy notice",
                                     color = Color.Black
                                 )
                             }
 
+                            // Button to display health and safety notice
                             Button(
                                 modifier = Modifier
                                     .padding(vertical = 10.dp, horizontal = 5.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = colorResource(
                                     R.color.Orange)),
+                                // Onclick create intent to display health and safety notice
+                                // Use put extra to set displaySettingsPage to true to return back to settings instead of the welcome sequence [101]
                                 onClick = {
                                     val intent = Intent(context, HealthAndSafetyActivity::class.java)
                                     intent.putExtra("displaySettingsPage",true)
                                     startActivity(intent)
                                 }) {
+                                // Button text
                                 Text(
                                     text = "View health and safety notice",
                                     color = Color.Black
                                 )
                             }
 
+                            // Use expandable Text composable to display about the app info
                             ExpandableText(
                                 fontSize = 14.sp,
                                 headerText = "About the app",
@@ -138,6 +152,7 @@ class SettingsActivity : ComponentActivity() {
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 25.dp)
                             )
 
+                            // Use expandable Text composable to display about app acknowledgements
                             ExpandableText(
                                 fontSize = 14.sp,
                                 headerText = "Acknowledgements",
@@ -155,6 +170,24 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Expandable text to use a dropdown arrow to toggle between showing less and more text
+     * Inspired by [110]
+     *
+     * Most parameters are optional except headerText, bodyText and fontSize - rest are initialised here
+     * @param modifier (optional)
+     * @param textModifier (optional)
+     * @param style (optional)
+     * @param fontStyle (optional)
+     * @param headerText (compulsory)
+     * @param bodyText (compulsory)
+     * @param collapsedMaxLine (optional)
+     * @param showMoreText (optional)
+     * @param showMoreStyle (optional)
+     * @param showLessStyle (optional)
+     * @param textAlign (optional)
+     * @param fontSize (compulsory)
+     */
     @Composable
     fun ExpandableText(
         modifier: Modifier = Modifier,
@@ -185,7 +218,7 @@ class SettingsActivity : ComponentActivity() {
             .offset(y = (-5).dp)
             .clickable(clickable) {
                 isExpanded = !isExpanded
-                angle = (angle + 180) % 360f
+                angle = (angle + 180) % 360f // [111]
             }
             .then(modifier)
         ) {
@@ -196,12 +229,14 @@ class SettingsActivity : ComponentActivity() {
                     .padding(vertical = 5.dp)
             )
             {
+                // Display header text
                 Text(
                     text = headerText,
                     modifier = Modifier
                         .offset(y = (-20).dp)
                 )
 
+                // Dropdown arrow icon by [63]
                 Image(
                     painter = painterResource(id = R.drawable.down_arrow),
                     contentDescription = "Down arrow",
@@ -223,8 +258,8 @@ class SettingsActivity : ComponentActivity() {
                     .padding(horizontal = 5.dp),
                 text = buildAnnotatedString {
                     if (clickable) {
+                        // When expanding text display full text and "Show Less" button when expanded.
                         if (isExpanded) {
-                            // Display the full text and "Show Less" button when expanded.
                             append(bodyText)
                             withStyle(style = showLessStyle) { append(showLessText) }
                         } else {

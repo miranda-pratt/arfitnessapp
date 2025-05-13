@@ -28,6 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.activesphere.app.R
 
+/**
+ * Initialise WelcomeActivity class
+ * Although class is almost empty as WelcomeScreen is called in MainActivity.kt
+ */
 class WelcomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,9 +41,13 @@ class WelcomeActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Method to display WelcomeScreen composables
+ */
 @Composable
 fun WelcomeScreen()
 {
+    // Column to display compose elements vertically
     Column(
         modifier = Modifier
             .fillMaxSize(),
@@ -54,6 +62,8 @@ fun WelcomeScreen()
             fontSize = 50.sp,
             fontWeight = FontWeight.Bold
         )
+
+        // Display ActiveSphere logo image
         Image (
             painter = painterResource(id = R.drawable.activesphere_logo),
             contentDescription = "ActiveSphere logo",
@@ -69,23 +79,33 @@ fun WelcomeScreen()
             fontWeight = FontWeight.Bold
         )
 
+        // Call method to display getStartedButton
         GetStartedButton()
     }
 }
 
+/**
+ * Method to display the GetStartedButton
+ * When pressed, starts an intent to proceed to privacyActivity
+ */
 @Composable
 fun GetStartedButton() {
     val context = LocalContext.current
+
+    // Create the button composable
     Button(
+        // When clicked, create and start intent for privacyActivity [101]
         onClick = {
             val intent = Intent(context, PrivacyActivity::class.java)
             context.startActivity(intent)
         },
+        // Get orange colour resource (as orange isn't a predefined colour)
         colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.Orange)),
         modifier = Modifier
             .padding(vertical = 30.dp)
     )
     {
+        // Button text
         Text(
             text = "Get Started",
             color = Color.Black,

@@ -37,6 +37,7 @@ import com.activesphere.app.ui.Navbar
 import com.activesphere.app.R
 import com.activesphere.app.ui.theme.ActiveSphereTheme
 
+// Initialise empty achievements
 private var achievement1: Achievement? = null
 private var achievement2: Achievement? = null
 private var achievement3: Achievement? = null
@@ -44,6 +45,8 @@ private var achievement4: Achievement? = null
 private var achievement5: Achievement? = null
 private var achievement6: Achievement? = null
 
+// Initialise empty HashMap
+// This achievement will store a key of achievement ID and a boolean representing achievement unlocked status
 private var achievementsByUnlockStatus : Map<Int, Boolean> = emptyMap()
 
 class AchievementActivity : ComponentActivity() {
@@ -60,8 +63,13 @@ class AchievementActivity : ComponentActivity() {
                                 .verticalScroll(rememberScrollState())
                         ) {
 
+                            // Initialise Firebase class to access methods
                             val firebase = Firebase()
+
+                            // Loading variable ensures achievements only display once achievement data is read from Firebase
                             var loading by remember { mutableStateOf(true)}
+
+                            // Read achievements from Firebase
                             LaunchedEffect (Unit) {
                                 val achievementsMap = firebase.readAchievements()
                                 achievementsMap.toSortedMap()
@@ -74,6 +82,7 @@ class AchievementActivity : ComponentActivity() {
                                 loading = false
                             }
 
+                            // Once achievements are loaded, call Composable methods to display achievements
                             if (!loading)
                             {
                                 InitialiseAchievements()
@@ -91,11 +100,15 @@ class AchievementActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Method to initialise the achievement data
+ */
 @Composable
 fun InitialiseAchievements()
 {
     val context = LocalContext.current
 
+    // Initialise achievement 1
     achievement1 = achievementsByUnlockStatus[1]?.let {
         Achievement(
             R.drawable.orange_rocket,
@@ -106,6 +119,7 @@ fun InitialiseAchievements()
         )
     }
 
+    // Initialise achievement 2
     achievement2 = achievementsByUnlockStatus[2]?.let {
         Achievement(
             R.drawable.grey_compass,
@@ -116,6 +130,7 @@ fun InitialiseAchievements()
         )
     }
 
+    // Initialise achievement 3
     achievement3 = achievementsByUnlockStatus[3]?.let {
         Achievement(
             R.drawable.grey_hiker,
@@ -126,6 +141,7 @@ fun InitialiseAchievements()
         )
     }
 
+    // Initialise achievement 4
     achievement4 = achievementsByUnlockStatus[4]?.let {
         Achievement(
             R.drawable.grey_binoculars,
@@ -136,6 +152,7 @@ fun InitialiseAchievements()
         )
     }
 
+    // Initialise achievement 5
     achievement5 = achievementsByUnlockStatus[5]?.let {
         Achievement(
             R.drawable.grey_cyclist,
@@ -146,6 +163,7 @@ fun InitialiseAchievements()
         )
     }
 
+    // Initialise achievement 6
     achievement6 = achievementsByUnlockStatus[6]?.let {
         Achievement(
             R.drawable.grey_runner,
@@ -156,6 +174,7 @@ fun InitialiseAchievements()
         )
     }
 
+    // For each achievement is the achievement is achieved, change image ID from the grey to orange icon
     if (achievement2?.getAchieved() == true) {
         achievement2?.setImageID(R.drawable.orange_compass)
     }
@@ -177,8 +196,13 @@ fun InitialiseAchievements()
     }
 }
 
+/**
+ * Method to display the achievement screen composables
+ */
 @Composable
 fun AchievementScreen(modifier: Modifier = Modifier) {
+
+    // Title Text
     Text(
         text = "Achievements",
         textAlign = TextAlign.Center,
@@ -189,10 +213,13 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
             .padding(vertical = 20.dp, horizontal = 40.dp)
     )
 
+    // Achievements arrange a table with rows/columns
+    // Row 1 for achievements 1 and 2
     Row (
         modifier = Modifier
             .padding(horizontal = 10.dp, vertical = 20.dp)
     ) {
+        // Display achievement 1
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -201,7 +228,10 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
             achievement1?.let { Text (text = it.getTitle()) }
             achievement1?.let { Text (text = it.getDescription()) }
         }
+
         Spacer(modifier = Modifier.weight(1f))
+
+        // Display achievement 2
         Column (
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -212,10 +242,12 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    // Row 2 for achievements 3 and 4
     Row (
         modifier = Modifier
             .padding(horizontal = 10.dp, vertical = 20.dp)
     ) {
+        // Display achievement 3
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -224,7 +256,10 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
             achievement3?.let { Text (text = it.getTitle()) }
             achievement3?.let { Text (text = it.getDescription()) }
         }
+
         Spacer(modifier = Modifier.weight(1f))
+
+        // Display achievement 4
         Column (
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -235,10 +270,12 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    // Row 3 for achievements 5 and 6
     Row (
         modifier = Modifier
             .padding(horizontal = 10.dp, vertical = 20.dp)
     ) {
+        // Display achievement 5
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -247,7 +284,10 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
             achievement5?.let { Text (text = it.getTitle()) }
             achievement5?.let { Text (text = it.getDescription()) }
         }
+
         Spacer(modifier = Modifier.weight(1f))
+
+        // Display achievement 6
         Column (
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -259,6 +299,12 @@ fun AchievementScreen(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Method to display the achievement image
+ * @param modifier
+ * @param image : int representing image id references
+ * @param altText : altText of achievement image for screen readers
+ */
 @Composable
 fun AchievementImage(modifier: Modifier, image : Int, altText: String) {
     Image (
